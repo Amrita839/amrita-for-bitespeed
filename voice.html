@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BiteSpeed Voice Teardown</title>
+<meta name="description" content="A research deck on BiteSpeed's voice AI: market, competitors, headwinds and product bets. By Amrita Kumari.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: an 8-room slide deck. Each room borrows an e-commerce metaphor (chat, cart, order tracking, checkout). */
+:root{
+  --blue:#2D5BFF;
+  --blue-deep:#1A3BC9;
+  --blue-soft:#E4EAFF;
+  --ink:#0E1530;
+  --paper:#F3F4F8;
+  --card:#FFFFFF;
+  --muted:#5B6380;
+  --line:#DCE0EC;
+  --sun:#FFD84D;
+  --pink:#FF9EC7;
+  --mint:#8BE3C3;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"DM Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;overflow:hidden;
+  background-image:radial-gradient(var(--line) 1px, transparent 1px);background-size:22px 22px}
+a{color:var(--blue)}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.05;text-wrap:balance}
+p{margin:0}
+.mono{font-family:var(--mono)}
+
+/* chrome */
+.topbar{position:fixed;top:0;left:0;right:0;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;z-index:20}
+.brand{font-family:var(--display);font-weight:800;font-size:1.05rem;letter-spacing:-.01em}
+.brand span{color:var(--blue)}
+.top-right{display:flex;align-items:center;gap:12px}
+.counter{font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+.cartbtn{display:flex;align-items:center;gap:8px;background:var(--ink);color:#fff;border:none;border-radius:99px;padding:7px 14px;font-size:.85rem;font-weight:500}
+.cartbtn b{background:var(--sun);color:var(--ink);border-radius:99px;padding:0 8px;font-family:var(--mono);font-size:.78rem}
+.cartbtn.bump{animation:bump .35s}
+@keyframes bump{50%{transform:scale(1.12)}}
+
+.bottombar{position:fixed;left:0;right:0;bottom:0;height:64px;display:flex;align-items:center;justify-content:center;gap:14px;z-index:20;padding:0 16px}
+.dots{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px;box-shadow:0 6px 20px rgba(14,21,48,.08);overflow-x:auto;max-width:calc(100vw - 140px)}
+.dots button{border:none;background:transparent;border-radius:99px;padding:5px 11px;font-size:.8rem;color:var(--muted);white-space:nowrap}
+.dots button[aria-current="true"]{background:var(--blue);color:#fff}
+.arrow{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:1.1rem;flex:none;box-shadow:0 6px 20px rgba(14,21,48,.08)}
+.arrow:disabled{opacity:.35;cursor:default}
+
+/* slides */
+.deck{position:fixed;inset:0}
+.slide{position:absolute;inset:0;padding:84px 24px 90px;overflow-y:auto;display:flex;justify-content:center;
+  opacity:0;visibility:hidden;transform:translateX(40px);transition:opacity .45s ease, transform .45s ease, visibility 0s .45s}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .45s ease, transform .45s ease}
+.slide.left{transform:translateX(-40px)}
+.inner{width:100%;max-width:1060px;margin:auto 0;display:flex;flex-direction:column;gap:22px}
+.tag{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);width:max-content}
+.tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--blue)}
+.h2{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:800;letter-spacing:-.02em}
+.h2 em{font-style:normal;color:var(--blue)}
+.lede{font-size:1.08rem;color:var(--muted);max-width:60ch}
+.sticker{display:inline-block;font-family:var(--mono);font-size:.74rem;padding:4px 10px;border-radius:99px;background:var(--sun);color:var(--ink);transform:rotate(-3deg);width:max-content}
+.cta{display:inline-flex;align-items:center;gap:8px;background:var(--blue);color:#fff;border:none;border-radius:12px;padding:13px 20px;font-weight:700;text-decoration:none;font-size:1rem;box-shadow:0 8px 0 var(--blue-deep);transition:transform .1s, box-shadow .1s}
+.cta:active{transform:translateY(4px);box-shadow:0 4px 0 var(--blue-deep)}
+.ghost{display:inline-flex;align-items:center;gap:8px;background:transparent;border:2px solid var(--ink);color:var(--ink);border-radius:12px;padding:11px 18px;font-weight:700;text-decoration:none;font-size:1rem}
+
+/* 01 hero */
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(4rem,12vw,9.5rem);font-weight:800;letter-spacing:-.04em;line-height:.9}
+.hero h1 span{color:var(--blue)}
+.hero .sub{font-family:var(--display);font-size:clamp(1.15rem,2.2vw,1.5rem);font-weight:500}
+.hero .row{display:flex;gap:14px;flex-wrap:wrap}
+.hint{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+.notif-stack{display:flex;flex-direction:column;gap:12px}
+.notif{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start;box-shadow:0 10px 30px rgba(14,21,48,.08);animation:pop .5s both}
+.notif:nth-child(2){animation-delay:.25s;margin-left:28px}
+.notif:nth-child(3){animation-delay:.5s}
+.notif:nth-child(4){animation-delay:.75s;margin-left:40px}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}}
+.notif .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-family:var(--display);font-weight:800;flex:none}
+.notif small{display:block;font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+.notif p{font-size:.93rem}
+
+/* 02 hi */
+.hi{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
+.chatbox{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 14px 40px rgba(14,21,48,.08)}
+.chathead{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.av{width:38px;height:38px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700}
+.chathead small{display:block;color:var(--mint);font-size:.75rem;filter:brightness(.7)}
+.msgs{padding:16px;display:flex;flex-direction:column;gap:8px;min-height:340px;background:#F7F8FC}
+.msg{max-width:85%;background:var(--card);border:1px solid var(--line);border-radius:16px;border-top-left-radius:4px;padding:9px 13px;font-size:.95rem;animation:pop .3s both}
+.typing{display:inline-flex;gap:4px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:16px;width:max-content}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{50%{opacity:.25}}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:2px;border:1px solid rgba(14,21,48,.08)}
+.stat b{font-family:var(--display);font-size:2.6rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.stat span{font-size:.9rem}
+.stat.wide{grid-column:1 / -1}
+
+/* 03 cart */
+.carthead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.prod{perspective:1000px;min-height:270px}
+.flip{position:relative;width:100%;height:100%;min-height:270px;transition:transform .5s;transform-style:preserve-3d}
+.prod.open .flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);background:var(--card);overflow:hidden}
+.face.back{transform:rotateY(180deg);background:var(--ink);color:#fff;border-color:var(--ink)}
+.face .pic{height:62px;border-radius:12px;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1.6rem;color:var(--ink)}
+.face h3{font-size:1.05rem}
+.face .what{font-size:.86rem;color:var(--muted);flex:1}
+.face .actions{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.face .peek{border:none;background:none;color:var(--blue);font-weight:700;font-size:.85rem;padding:0}
+.add{border:none;border-radius:99px;padding:6px 12px;font-size:.8rem;font-weight:700;background:var(--blue);color:#fff}
+.add.added{background:var(--mint);color:var(--ink)}
+.back .lbl{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--sun)}
+.back p{font-size:.84rem;line-height:1.45}
+.back .peek{color:var(--sun)}
+.checkout-bar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:var(--card);border:2px dashed var(--blue);border-radius:16px;padding:14px 18px}
+.checkout-bar p{font-size:.95rem}
+.checkout-bar .cta[disabled]{opacity:.4;box-shadow:none;cursor:not-allowed}
+
+/* 04 plot twist */
+.twist{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}
+.switch{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:5px;gap:4px}
+.switch button{border:none;background:none;border-radius:99px;padding:9px 16px;font-weight:700;font-size:.9rem;color:var(--muted)}
+.switch button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.sidecard{border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:14px;min-height:300px;transition:background .3s}
+.sidecard .who{font-family:var(--display);font-size:1.6rem;font-weight:800}
+.kv{display:flex;flex-direction:column;gap:10px}
+.kv div{background:rgba(255,255,255,.65);border-radius:12px;padding:10px 14px}
+.kv small{display:block;font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.collide{background:var(--ink);color:#fff;border-radius:18px;padding:18px 20px;font-size:1.02rem}
+.collide b{color:var(--sun)}
+.habit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.habit div{background:rgba(255,255,255,.08);border-radius:12px;padding:10px;font-size:.84rem;line-height:1.4}
+.habit span{display:block;font-family:var(--mono);font-size:.7rem;color:var(--mint);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+@media (max-width:520px){.habit{grid-template-columns:1fr}}
+
+/* 05 ideas */
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{border:2px solid var(--ink);background:var(--card);border-radius:12px;padding:9px 14px;font-weight:700;font-size:.92rem}
+.tabs button[aria-selected="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.idea{display:none;grid-template-columns:1.3fr 1fr;gap:20px;align-items:stretch}
+.idea.show{display:grid;animation:pop .35s both}
+.ibox{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.ibox h3{font-size:1.5rem}
+.ibox ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.loop{display:flex;flex-wrap:wrap;gap:8px}
+.loop span{background:var(--blue-soft);color:var(--blue-deep);border-radius:99px;padding:6px 12px;font-weight:700;font-size:.85rem}
+.loop span:not(:last-child)::after{content:" →";color:var(--muted)}
+.pager{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:auto;padding-top:8px;border-top:1px dashed var(--line);font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+.nextidea{border:none;background:var(--blue);color:#fff;border-radius:10px;padding:8px 14px;font-family:var(--body);font-weight:700;font-size:.9rem}
+.nextidea.back{background:transparent;color:var(--blue);border:1.5px solid var(--blue)}
+.pulse{animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(45,91,255,.45)}70%{box-shadow:0 0 0 12px rgba(45,91,255,0)}100%{box-shadow:0 0 0 0 rgba(45,91,255,0)}}
+.bigfact{border-radius:20px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.bigfact b{font-family:var(--display);font-size:3.4rem;line-height:1;font-weight:800}
+
+/* 06 tracking */
+.track{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:22px}
+.steps{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.rail{position:absolute;left:12.5%;right:12.5%;top:21px;height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+.rail i{display:block;height:100%;width:0;background:var(--blue);transition:width .5s}
+.st{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;border:none;background:none;text-align:center;padding:0}
+.st{cursor:pointer}
+.st.nextup .dot{animation:pulse 1.6s infinite;border-color:var(--blue)}
+.st .dot{width:48px;height:48px;border-radius:50%;background:var(--card);border:3px solid var(--line);display:grid;place-items:center;font-family:var(--mono);font-weight:600;transition:all .3s}
+.st.done .dot{background:var(--blue);border-color:var(--blue);color:#fff}
+.st.cur .dot{box-shadow:0 0 0 6px var(--blue-soft)}
+.st b{font-family:var(--display);font-size:1rem}
+.st small{font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.detail{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start;background:var(--paper);border-radius:16px;padding:18px}
+.detail .badge{font-family:var(--display);font-weight:800;font-size:1.3rem;background:var(--sun);border-radius:12px;padding:10px 14px}
+.detail ul{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5px}
+.wa{display:flex;gap:10px;align-items:center;font-size:.9rem;color:var(--muted)}
+.wa .pill{background:var(--mint);color:var(--ink);font-family:var(--mono);font-size:.72rem;border-radius:99px;padding:3px 9px}
+
+/* 07 bot */
+.botwrap{display:grid;grid-template-columns:1fr 1.2fr;gap:28px;align-items:start}
+.botchat{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;height:min(460px,60vh);box-shadow:0 14px 40px rgba(14,21,48,.08)}
+.botmsgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px;background:#F7F8FC}
+.bm{max-width:86%;padding:9px 13px;border-radius:16px;font-size:.94rem;animation:pop .3s both}
+.bm.bot{background:var(--card);border:1px solid var(--line);border-top-left-radius:4px;align-self:flex-start}
+.bm.me{background:var(--blue);color:#fff;border-top-right-radius:4px;align-self:flex-end}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.chips button{border:1.5px solid var(--blue);background:var(--card);color:var(--blue);border-radius:99px;padding:7px 12px;font-size:.85rem;font-weight:500}
+.chips button:hover{background:var(--blue-soft)}
+.chips button:disabled{opacity:.4}
+
+/* 08 checkout */
+.receipt{background:var(--card);border-radius:18px;padding:24px;font-family:var(--mono);font-size:.9rem;display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);
+  mask:radial-gradient(circle 8px at 50% 100%,transparent 98%,#000) 0 0/22px 100% repeat-x;-webkit-mask:radial-gradient(circle 8px at 50% 100%,transparent 98%,#000) 0 0/22px 100%}
+.receipt .ln{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.receipt .tot{font-weight:600;font-size:1rem;border-bottom:none}
+.final{display:grid;grid-template-columns:1.2fr 1fr;gap:36px;align-items:center}
+.final h2{font-size:clamp(3rem,9vw,6.5rem);font-weight:800;letter-spacing:-.04em;line-height:.9}
+.final h2 span{color:var(--blue)}
+.links{display:flex;flex-wrap:wrap;gap:10px}
+.copied{font-family:var(--mono);font-size:.8rem;color:var(--blue);min-height:1.2em}
+.foot{font-size:.78rem;color:var(--muted)}
+
+@media (max-width:900px){
+  .hero,.hi,.twist,.botwrap,.final,.idea.show{grid-template-columns:1fr}
+  .products{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .notif-stack{display:none}
+  .dots button{padding:5px 9px}
+}
+@media (max-width:520px){
+  .products{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .steps small{display:none}
+  .detail{grid-template-columns:1fr}
+  .topbar{padding:0 14px}
+  .counter{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* ---- deck additions ---- */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card2{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.card2 h3{font-size:1.08rem}
+.card2 p{font-size:.92rem;line-height:1.5}
+.card2 .k{font-family:var(--display);font-size:2rem;font-weight:800;line-height:1;color:var(--blue)}
+.src{font-family:var(--mono);font-size:.68rem;color:var(--muted)}
+.lbl2{font-family:var(--mono);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:99px;width:max-content}
+.lbl2.v{background:var(--mint)}
+.lbl2.i{background:var(--sun)}
+.lbl2.c{background:var(--pink)}
+.tldr3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tldr3 div{border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.tldr3 b{font-family:var(--display);font-size:1.15rem}
+.timeline{display:flex;flex-direction:column;gap:0;border-left:3px solid var(--blue);margin-left:6px}
+.timeline div{position:relative;padding:0 0 14px 18px;font-size:.92rem}
+.timeline div::before{content:"";position:absolute;left:-9px;top:4px;width:15px;height:15px;border-radius:50%;background:var(--card);border:3px solid var(--blue)}
+.timeline b{font-family:var(--mono);font-size:.75rem;color:var(--blue);display:block}
+.tablewrap{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow-x:auto}
+.t{width:100%;border-collapse:collapse;font-size:.88rem;min-width:760px}
+.t th,.t td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.t th{font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500;background:var(--paper)}
+.t tr:last-child td{border-bottom:none}
+.t td:first-child{font-weight:700}
+.t tr.me td{background:var(--blue-soft)}
+.map{position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;aspect-ratio:16/10;overflow:hidden}
+.map .q{position:absolute;font-family:var(--mono);font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.map .axx{position:absolute;left:8%;right:4%;top:50%;height:2px;background:var(--line)}
+.map .axy{position:absolute;top:6%;bottom:8%;left:50%;width:2px;background:var(--line)}
+.pin{position:absolute;transform:translate(-50%,-50%);border:none;border-radius:99px;padding:6px 11px;font-size:.78rem;font-weight:700;background:var(--paper);border:1.5px solid var(--ink);white-space:nowrap}
+.pin.me{background:var(--blue);color:#fff;border-color:var(--blue);font-size:.88rem;padding:8px 14px}
+.pin[aria-pressed="true"]{background:var(--sun);color:var(--ink);border-color:var(--ink)}
+.pininfo{background:var(--ink);color:#fff;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px;min-height:160px}
+.pininfo h3{color:var(--sun)}
+.prob{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.prob .card2{border-top:5px solid var(--pink)}
+.play .card2{border-top:5px solid var(--mint)}
+.prd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.prd div{background:var(--paper);border-radius:12px;padding:10px 12px;font-size:.88rem;line-height:1.45}
+.prd small{display:block;font-family:var(--mono);font-size:.66rem;text-transform:uppercase;letter-spacing:.06em;color:var(--blue);margin-bottom:3px}
+.prd .full{grid-column:1 / -1}
+.funnel{display:flex;flex-direction:column;gap:8px}
+.funnel div{border-radius:10px;padding:9px 14px;font-size:.88rem;display:flex;justify-content:space-between;gap:10px;background:var(--blue);color:#fff}
+.funnel small{font-family:var(--mono);opacity:.85}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.calc label{display:flex;flex-direction:column;gap:4px;font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.calc label b{color:var(--ink);font-size:.9rem}
+.calc input{accent-color:var(--blue);width:100%}
+.calcout{background:var(--ink);color:#fff;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.calcout .big{font-family:var(--display);font-size:2.4rem;font-weight:800;color:var(--sun);line-height:1}
+.calcout .row2{display:flex;justify-content:space-between;font-size:.9rem;border-bottom:1px dashed rgba(255,255,255,.2);padding-bottom:6px}
+.srclist{font-size:.82rem;columns:2;column-gap:28px}
+.srclist li{margin-bottom:5px;break-inside:avoid}
+.build{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.build div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:.88rem}
+.build b{display:block;font-family:var(--display);margin-bottom:4px}
+@media (max-width:900px){
+  .grid3,.prob,.tldr3,.build{grid-template-columns:1fr 1fr}
+  .calc{grid-template-columns:1fr}
+  .srclist{columns:1}
+}
+@media (max-width:560px){
+  .grid2,.grid3,.prob,.tldr3,.build,.prd{grid-template-columns:1fr}
+  .map{aspect-ratio:4/5}
+  .pin{font-size:.68rem;padding:4px 8px}
+}
+.idea .bigfact{justify-content:flex-start}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><a href="/" style="color:inherit;text-decoration:none" title="Back to Amrita's pitch">← amrita<span>.</span></a> <span style="color:var(--muted);font-weight:500;font-size:.85rem">/ voice teardown</span></div>
+  <div class="top-right"><span class="counter" id="counter">01 / 12</span></div>
+</div>
+
+<main class="deck" id="deck">
+
+<!-- 01 -->
+<section class="slide active" data-id="start" data-name="Start" aria-label="Title">
+  <div class="inner hero">
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <span class="sticker">AI APM Intern · research deck, not a cover letter</span>
+      <h1 style="font-size:clamp(3rem,8vw,6.2rem)">VOICE<br>TEARDOWN<span>.</span></h1>
+      <p class="sub">BiteSpeed's voice AI: <b>where it wins, what could break, and what I'd build next.</b></p>
+      <p class="lede">Built only from public data: press releases, competitor sites, pricing pages, regulator notices and industry reports. Every number links to a source on the last slide.</p>
+      <div class="row">
+        <button class="cta" type="button" data-go="1">Start →</button>
+        <button class="ghost" type="button" data-go="8">Jump to the bets</button>
+      </div>
+      <span class="hint">Use ← → keys, swipe, or the tabs below · Amrita Kumari · Dec 2026</span>
+    </div>
+    <div class="notif-stack" aria-hidden="true">
+      <div class="notif"><div class="ic" style="background:var(--blue-soft)">📞</div><div><small>BiteSpeed voice · Aug 2026</small><p>50M+ calls, 500+ enterprise brands</p></div></div>
+      <div class="notif"><div class="ic" style="background:var(--pink)">!</div><div><small>Truecaller × Kantar · Jul 2026</small><p>79% of Indians avoid unknown business calls</p></div></div>
+      <div class="notif"><div class="ic" style="background:var(--sun)">₹</div><div><small>Inc42 · 2026</small><p>Enterprise voice AI now ₹1.75 to 2 per minute</p></div></div>
+      <div class="notif"><div class="ic" style="background:var(--mint)">✓</div><div><small>The question</small><p>How does BiteSpeed stay the default when voice gets cheap?</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 -->
+<section class="slide" data-id="tldr" data-name="TL;DR" aria-label="Summary">
+  <div class="inner">
+    <span class="tag">02 · tl;dr</span>
+    <h2 class="h2">Voice is BiteSpeed's rocket. <em>The fuel is trust and proof.</em></h2>
+    <div class="tldr3">
+      <div style="background:var(--blue);color:#fff"><span class="lbl2 v" style="color:var(--ink)">What's true</span><b>Voice scaled faster than anything else they've shipped.</b><p>Launched Nov 2025 → 2M+ calls a month by Jun 2026 → 50M+ calls and 500+ enterprise brands by Aug 2026.</p></div>
+      <div style="background:var(--pink)"><span class="lbl2 c" style="background:#fff">What's hard</span><b>Pickup, rules and price.</b><p>79% of Indians dodge unknown business calls, TRAI tightened automated call rules in Sep 2026, and per minute voice prices are sliding toward ₹2.</p></div>
+      <div style="background:var(--sun)"><span class="lbl2 i" style="background:#fff">What I'd build</span><b>Four bets, all measurable.</b><p>A transfer reason tagger, a bot quality checker, a pickup booster, and outcome pricing with a built in holdout.</p></div>
+    </div>
+    <p class="lede">Labels used throughout: <span class="lbl2 v">verified</span> public fact · <span class="lbl2 c">company claim</span> what a vendor says about itself · <span class="lbl2 i">inference</span> my read.</p>
+  </div>
+</section>
+
+<!-- 03 -->
+<section class="slide" data-id="company" data-name="BiteSpeed" aria-label="What BiteSpeed is">
+  <div class="inner">
+    <span class="tag">03 · what BiteSpeed is</span>
+    <h2 class="h2">An AI "revenue OS" for D2C, <em>now voice first in India</em></h2>
+    <div class="grid2">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="grid2">
+          <div class="card2"><span class="k">$8M+</span><p>ARR, profitable, 200%+ YoY net revenue growth (Jun 2026)</p><span class="lbl2 c">company claim</span></div>
+          <div class="card2"><span class="k">6,000+</span><p>brands in 50+ countries: Mokobara, Bombay Shaving Co, Zouk, mCaffeine</p><span class="lbl2 c">company claim</span></div>
+          <div class="card2"><span class="k">15%+</span><p>of India's D2C GMV runs through BiteSpeed</p><span class="lbl2 c">company claim</span></div>
+          <div class="card2"><span class="k">~$5.6M</span><p>raised in total; Peak XV's Surge, Kunal Shah and others</p><span class="lbl2 v">verified</span></div>
+        </div>
+        <div class="card2"><h3>Channels</h3><p>WhatsApp, AI voice, email, SMS/RCS, Instagram, web push and website chat, across marketing, sales and support. Shopify first, 100+ integrations.</p></div>
+      </div>
+      <div class="card2">
+        <h3>The voice timeline</h3>
+        <div class="timeline">
+          <div><b>Nov 2025</b>AI Voice Agents launch for cart recovery and COD confirmation. Claims 65% connect rate, ~⅓ the cost of calling teams, up to 10% of a brand's revenue.</div>
+          <div><b>May 2026</b>AI Marketer: autonomous agents run the campaign lifecycle.</div>
+          <div><b>Jun 2026</b>Voice crosses 2M+ calls a month.</div>
+          <div><b>Aug 2026</b>50M+ voice calls, 5× volume in six months, 500+ enterprise brands incl. Mamaearth, Mokobara, Beardo.</div>
+          <div><b>Nov 2026</b>AI Creative Studio: AI made video ads.</div>
+        </div>
+        <span class="lbl2 c">company claims via press releases</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 -->
+<section class="slide" data-id="money" data-name="Money" aria-label="How BiteSpeed makes money">
+  <div class="inner">
+    <span class="tag">04 · how the money works</span>
+    <h2 class="h2">Subscription + usage. <em>Voice is where usage gets big.</em></h2>
+    <div class="grid3">
+      <div class="card2"><h3>1 · Platform plan</h3><p>Monthly SaaS plan by tier. Bills range from a few hundred dollars for small brands to several thousand for large ones.</p><span class="lbl2 v">verified · YourStory</span></div>
+      <div class="card2"><h3>2 · Usage fees</h3><p>Pay as you go on WhatsApp, email, SMS and voice. More conversations = more revenue, so every new channel lifts revenue per brand.</p><span class="lbl2 v">verified · YourStory</span></div>
+      <div class="card2"><h3>3 · Enterprise upsell</h3><p>Voice pulled in 500+ enterprise brands. Enterprises buy volume, integrations and SLAs: a bigger contract than a Shopify plan.</p><span class="lbl2 i">inference</span></div>
+    </div>
+    <div class="tablewrap">
+      <table class="t">
+        <thead><tr><th>Voice pricing in the market</th><th>Model</th><th>Price point</th><th>Source</th></tr></thead>
+        <tbody>
+          <tr><td>Bolna (India voice infra)</td><td>Per minute</td><td>~₹5.5/min self serve; ₹1.75 to 2/min at enterprise volume</td><td>Inc42, 2026</td></tr>
+          <tr><td>Sarvam Samvaad</td><td>Per minute</td><td>From ₹3/min</td><td>Sarvam docs</td></tr>
+          <tr><td>Shopify COD voice apps (e.g. Callfox)</td><td>Per started minute</td><td>₹6.40 to 6.87/min after free minutes</td><td>App comparison, 2026</td></tr>
+          <tr><td>Caller Digital</td><td>Per outcome</td><td>₹8 to 25 per verified COD order</td><td>Vendor site (claim)</td></tr>
+          <tr><td>Gorgias AI Agent (US)</td><td>Per resolution</td><td>$0.90 to 1.00 per resolved conversation</td><td>Pricing guides, 2026</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="lede"><b>So what:</b> per minute voice is turning into a commodity. The money is moving to whoever can price on outcomes and prove them. <span class="lbl2 i">inference</span></p>
+  </div>
+</section>
+
+<!-- 05 -->
+<section class="slide" data-id="competitors" data-name="Competitors" aria-label="Competitive landscape">
+  <div class="inner">
+    <span class="tag">05 · who else wants this call</span>
+    <h2 class="h2">Four kinds of competitors, <em>one shopper's phone</em></h2>
+    <div class="tablewrap">
+      <table class="t">
+        <thead><tr><th>Player</th><th>Type</th><th>Voice play</th><th>How they win</th><th>Threat to BiteSpeed</th></tr></thead>
+        <tbody>
+          <tr class="me"><td>BiteSpeed</td><td>Commerce native suite</td><td>Cart recovery, COD confirmation, support, broadcasts</td><td>Shopify data + all channels in one place + 50M call dataset</td><td>, </td></tr>
+          <tr><td>LimeChat</td><td>Chat + voice agents</td><td>Voice AI agent for WhatsApp; 400+ enterprises, multi industry</td><td>"Live in 14 days", enterprise logos</td><td>Medium: overlaps on D2C</td></tr>
+          <tr><td>Gupshup</td><td>Messaging infra → AI</td><td>Self serve Voice AI Platform (Sep 2026)</td><td>One console for voice + WhatsApp + RCS + SMS; AI is 25 to 30% of revenue</td><td>Medium: owns the pipes</td></tr>
+          <tr><td>Shiprocket Engage</td><td>Logistics native</td><td>COD verification, NDR, delivery alerts inside the shipping dashboard</td><td>Bundled with shipping brands already use</td><td>High at the low end</td></tr>
+          <tr><td>GoKwik</td><td>Checkout + RTO</td><td>Risk scoring on 200+ signals, WhatsApp address checks, COD→prepaid nudges</td><td>Shares RTO risk on orders it approves</td><td>High on COD</td></tr>
+          <tr><td>Bolna · Gnani · Sarvam · Smallest.ai</td><td>Voice AI specialists</td><td>Horizontal voice agents and models for Indian languages</td><td>Price per minute, model quality, enterprise BFSI deals</td><td>Low directly; sets price floor</td></tr>
+          <tr><td>Callfox · Caller Digital · Hillteck</td><td>COD point tools</td><td>One job: confirm COD orders by AI call or IVR</td><td>Cheap, instant install, outcome pricing</td><td>Medium for small brands</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="src">Sources: company sites, PR Newswire (Gupshup), Inc42, Shopify app comparisons, TechCrunch (Bolna). Full list on slide 12.</p>
+  </div>
+</section>
+
+<!-- 06 -->
+<section class="slide" data-id="positioning" data-name="Map" aria-label="Positioning map">
+  <div class="inner">
+    <span class="tag">06 · positioning</span>
+    <h2 class="h2">BiteSpeed owns the <em>top right corner.</em> For now.</h2>
+    <div class="grid2" style="grid-template-columns:1.4fr 1fr;align-items:start">
+      <div class="map" id="map">
+        <div class="axx"></div><div class="axy"></div>
+        <span class="q" style="top:3%;left:52%">Commerce native ↑</span>
+        <span class="q" style="bottom:2%;left:52%">Horizontal voice ↓</span>
+        <span class="q" style="top:52%;left:2%">← One job</span>
+        <span class="q" style="top:52%;right:2%">Full journey →</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="pininfo" id="pinInfo" aria-live="polite"></div>
+        <p class="lede" style="font-size:.95rem">Tap any name. My read: the corner is defensible only if BiteSpeed turns its call data into better outcomes than point tools can, and proves it. <span class="lbl2 i">inference</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 -->
+<section class="slide" data-id="headwinds" data-name="Headwinds" aria-label="Problems and headwinds">
+  <div class="inner">
+    <span class="tag">07 · what could break</span>
+    <h2 class="h2">Six headwinds <em>worth losing sleep over</em></h2>
+    <div class="prob">
+      <div class="card2"><span class="k">79%</span><h3>Nobody picks up</h3><p>79% of Indians avoid unknown business calls, even though 76% prefer calls with businesses. Connect rate is the ceiling on every voice metric.</p><span class="src">Truecaller × TTBS × Kantar, Jul 2026</span></div>
+      <div class="card2"><span class="k">Sep '26</span><h3>New TRAI rules</h3><p>Automated and AI voice calls now formally regulated; pre declaration required for pre recorded automated calls; AI flagged spammers get 15-day bans; 5 paise/min A2P charge. 140 and 1600/1601 series can't be blanket spam tagged.</p><span class="src">TRAI notices, Sep 2026</span></div>
+      <div class="card2"><span class="k">₹2/min</span><h3>The price race</h3><p>Enterprise voice is down to ₹1.75 to 2 a minute, and Gupshup and LimeChat both added voice in 2026. Voice on its own stops being a moat.</p><span class="src">Inc42; PR Newswire; LimeChat</span></div>
+      <div class="card2"><span class="k">Almost free</span><h3>Bundled COD checks</h3><p>Shiprocket puts COD verification inside the shipping dashboard; GoKwik shares RTO risk. Small brands may settle for good enough.</p><span class="src">Shiprocket, GoKwik pages</span></div>
+      <div class="card2"><span class="k">14%</span><h3>Contained ≠ solved</h3><p>Containment counts calls that ended without a human, not problems fixed. In a Gartner survey only 14% of self service issues were fully resolved, per customers.</p><span class="src">CX Network; Gartner via JustCall</span></div>
+      <div class="card2"><span class="k">42%</span><h3>Demo works, call #4,000 doesn't</h3><p>42% of production voice agent issues are voice specific and invisible to transcript only QA. At 50M calls, Hinglish, noise and interruptions multiply edge cases.</p><span class="src">Hamming via Speechmatics</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 08 -->
+<section class="slide" data-id="playbook" data-name="Playbook" aria-label="What competitors do that works">
+  <div class="inner">
+    <span class="tag">08 · the playbook</span>
+    <h2 class="h2">What's <em>working</em> for others right now</h2>
+    <div class="prob play">
+      <div class="card2"><h3>Charge for outcomes</h3><p>Gorgias charges $0.90 to 1.00 per AI resolution; Intercom Fin $0.99 per outcome. Indian COD vendors pitch ₹8 to 25 per verified order.</p><span class="src">Pricing guides 2026; Caller Digital (claim)</span></div>
+      <div class="card2"><h3>Share the risk</h3><p>GoKwik scores buyers on 200+ signals and absorbs part of the RTO risk on orders it approves. Risk sharing beats feature lists.</p><span class="src">D2C tool reviews, 2026</span></div>
+      <div class="card2"><h3>Prove it with a holdout</h3><p>Postscript reports Shopper against each brand's own automations: Mack Weldon saw a 40× incremental return, +15.2% revenue per subscriber and 35% fewer unsubscribes.</p><span class="src">Postscript, Aug 2026</span></div>
+      <div class="card2"><h3>Ship in days, self serve</h3><p>LimeChat sells "production in 14 days"; Gupshup launched a self serve voice console. Speed to first live call is a selling point.</p><span class="src">LimeChat site; PR Newswire</span></div>
+      <div class="card2"><h3>Make QA a product</h3><p>Coval raised a $28M Series A for voice agent testing; Hamming says 4M+ calls tested and 10K+ agents monitored. Reliability is the new feature.</p><span class="src">SiliconANGLE; YC</span></div>
+      <div class="card2"><h3>Win trust before "hello"</h3><p>Truecaller now sells verified business identity; TRAI protects 140 and 1600 series from spam tags. Who's calling matters as much as what's said.</p><span class="src">Truecaller report; TRAI</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 09 -->
+<section class="slide" data-id="bets" data-name="Bets" aria-label="Product bets">
+  <div class="inner">
+    <span class="tag">09 · what I'd build</span>
+    <h2 class="h2">Four bets, <em>written like I'd ship them</em></h2>
+    <p class="lede">Each one maps to a line in the JD. 4 bets, tap through them →</p>
+    <div class="tabs" role="tablist" aria-label="Bets">
+      <button role="tab" type="button" aria-selected="true" id="b0">1 · Transfer tagger</button>
+      <button role="tab" type="button" aria-selected="false" id="b1">2 · Bot quality checker</button>
+      <button role="tab" type="button" aria-selected="false" id="b2">3 · Pickup booster</button>
+      <button role="tab" type="button" aria-selected="false" id="b3">4 · Outcome pricing</button>
+    </div>
+
+    <div class="idea show" role="tabpanel" aria-labelledby="b0">
+      <div class="ibox">
+        <h3>"Too many calls go to human agents." Find out why, automatically.</h3>
+        <div class="prd">
+          <div class="full"><small>Problem</small>Every transfer costs agent time and often the sale, but nobody knows which reasons drive most of them.</div>
+          <div><small>AI piece</small>An LLM tags every transferred call with a reason and clusters them weekly</div>
+          <div><small>Reason taxonomy (v1)</small>Out of scope ask · Hinglish/ASR miss · policy question · angry shopper · bot loop · asked for a human</div>
+          <div><small>Requirements</small>Confidence score per tag; low confidence → human review queue; weekly "top 5 fixes" report</div>
+          <div><small>Edge cases</small>Call drops mid transfer; language switch mid call; shopper asks for a human in turn 1 (always honour)</div>
+          <div class="full"><small>Success metric</small>Transfer rate down and resolution rate up against a baseline, with no drop in post call CSAT</div>
+        </div>
+        <div class="pager"><span>Bet 1 of 4 · JD: "write clear requirements"</span><button type="button" class="nextidea pulse" data-to="1">Next bet →</button></div>
+      </div>
+      <div class="bigfact" style="background:var(--blue);color:#fff"><b>Why</b><p>Resolution is what buyers pay for elsewhere ($0.90 to 1 per resolution at Gorgias). Knowing why calls escape the bot is step one to charging for resolutions.</p></div>
+    </div>
+
+    <div class="idea" role="tabpanel" aria-labelledby="b1">
+      <div class="ibox">
+        <h3>A bot quality checker that runs before go live and every day after</h3>
+        <div class="prd">
+          <div class="full"><small>Problem</small>The demo always works. Failures show up at call #4,000, in noise, Hinglish and interruptions.</div>
+          <div><small>AI piece</small>Simulated shopper personas call the bot; an LLM judge plus audio checks score each run</div>
+          <div><small>Checks</small>Task done? Wrong facts? Latency per turn, talk over, dead air, script and disclosure compliance</div>
+          <div><small>Requirements</small>Scenario library per use case (COD, cart, support); pass threshold gates go live; rerun on every prompt change</div>
+          <div><small>Live mode</small>Score a daily sample of real calls; alert on drift</div>
+          <div class="full"><small>Success metric</small>Issues caught before launch; QA hours saved; incidents per 10K calls after launch</div>
+        </div>
+        <div class="pager"><button type="button" class="nextidea back" data-to="0">← Previous</button><span>Bet 2 of 4 · JD: "bot quality checker"</span><button type="button" class="nextidea pulse" data-to="2">Next bet →</button></div>
+      </div>
+      <div class="bigfact" style="background:var(--sun)"><b>$28M</b><p>Coval's Series A for exactly this kind of testing. Open source versions exist too (ServiceNow's EVA), so a prototype is realistic.</p></div>
+    </div>
+
+    <div class="idea" role="tabpanel" aria-labelledby="b2">
+      <div class="ibox">
+        <h3>Pickup booster: make the shopper expect the call</h3>
+        <div class="prd">
+          <div class="full"><small>Problem</small>79% of Indians avoid unknown business calls, and new TRAI rules raise the cost of getting calling wrong.</div>
+          <div><small>Flow</small>WhatsApp heads up ("We'll call in 2 min to confirm order #1042") → call from a registered number → no pickup? One tap WhatsApp confirm</div>
+          <div><small>AI piece</small>Learn the best time and channel per shopper from past pickups</div>
+          <div><small>Requirements</small>Correct number series and declarations; consent; retry caps; quiet hours</div>
+          <div><small>Edge cases</small>Shopper replies "cancel" on WhatsApp mid call; wrong number; repeat buyers who never pick up</div>
+          <div class="full"><small>Success metric</small>Connect rate, and confirmation rate per order across any channel, at lower cost per confirmed order</div>
+        </div>
+        <div class="pager"><button type="button" class="nextidea back" data-to="1">← Previous</button><span>Bet 3 of 4 · JD: "how shoppers respond to AI calls"</span><button type="button" class="nextidea pulse" data-to="3">Next bet →</button></div>
+      </div>
+      <div class="bigfact" style="background:var(--pink)"><b>76%</b><p>of Indians still prefer calls for business. The problem isn't voice, it's an unexpected, unknown caller. BiteSpeed already owns the WhatsApp channel to fix that.</p></div>
+    </div>
+
+    <div class="idea" role="tabpanel" aria-labelledby="b3">
+      <div class="ibox">
+        <h3>Outcome pricing with a built in holdout</h3>
+        <div class="prd">
+          <div class="full"><small>Problem</small>Per minute voice is racing to ₹2; brands ask "is this incremental, or would they have bought anyway?"</div>
+          <div><small>Offer</small>Pay per confirmed COD order or a % of recovered cart revenue</div>
+          <div><small>Proof</small>Always on 5 to 10% holdout group; dashboard shows incremental revenue and RTO saved</div>
+          <div><small>Requirements</small>Clear outcome definitions; fraud guards; floor price to protect margin</div>
+          <div><small>Risks</small>Outcomes depend on the brand's offer and stock, so margins can swing; start with one use case</div>
+          <div class="full"><small>Success metric</small>Win rate vs point tools, net revenue retention on voice, % of revenue on outcome plans</div>
+        </div>
+        <div class="pager"><button type="button" class="nextidea back" data-to="2">← Previous</button><span>Bet 4 of 4 · JD: "work backwards from the business outcome"</span><button type="button" class="nextidea pulse" data-gonext="1">Next: the numbers →</button></div>
+      </div>
+      <div class="bigfact" style="background:var(--mint)"><b>40×</b><p>Incremental return Postscript reports for Mack Weldon by measuring AI against a control. Proof sells better than per minute rates.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-id="numbers" data-name="Numbers" aria-label="Metrics and COD calculator">
+  <div class="inner">
+    <span class="tag">10 · the numbers I'd watch</span>
+    <h2 class="h2">One funnel, <em>one calculator</em></h2>
+    <div class="calc">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="card2">
+          <h3>The voice funnel (per 100 calls)</h3>
+          <div class="funnel">
+            <div style="width:100%">Calls placed <small>100</small></div>
+            <div style="width:88%;opacity:.95">Connected <small>connect rate</small></div>
+            <div style="width:74%;opacity:.9">Conversation completed <small>no drop, no loop</small></div>
+            <div style="width:60%;opacity:.85">Confirmed / converted <small>conversion</small></div>
+            <div style="width:50%;opacity:.8">Resolved, no transfer <small>resolution</small></div>
+          </div>
+          <p class="src">Guardrails: transfer rate, cost per outcome, latency per turn, complaints. Widths are illustrative.</p>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="card2">
+          <h3>COD confirmation: what it's worth to a brand</h3>
+          <label for="c1">COD orders per month <b id="v1"></b><input type="range" id="c1" min="500" max="50000" step="500" value="6000"></label>
+          <label for="c2">RTO without confirmation <b id="v2"></b><input type="range" id="c2" min="15" max="45" step="1" value="30"></label>
+          <label for="c3">RTO with voice confirmation <b id="v3"></b><input type="range" id="c3" min="5" max="35" step="1" value="18"></label>
+          <label for="c4">Cost of one RTO <b id="v4"></b><input type="range" id="c4" min="100" max="500" step="10" value="250"></label>
+          <label for="c5">Cost per confirmation call <b id="v5"></b><input type="range" id="c5" min="1" max="20" step="0.5" value="6"></label>
+        </div>
+        <div class="calcout" aria-live="polite">
+          <span class="src" style="color:#cfd6ff">Net monthly saving</span>
+          <span class="big" id="net"></span>
+          <div class="row2"><span>Returns prevented</span><span id="prevN"></span></div>
+          <div class="row2"><span>Saved on returns</span><span id="saved"></span></div>
+          <div class="row2"><span>Spent on calls</span><span id="spent"></span></div>
+          <p class="src" style="color:#cfd6ff">Default ranges from industry write ups: unconfirmed COD RTO 25 to 40%, confirmed 15 to 25%, ₹150 to 400 saved per prevented return, ₹1.75 to 7 per voice minute. Illustrative, not BiteSpeed data.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-id="prototype" data-name="Prototype" aria-label="What I am building">
+  <div class="inner">
+    <span class="tag">11 · proof of work</span>
+    <h2 class="h2">I built bets 1 + 2 <em>as a working prototype</em></h2>
+    <p class="lede">SpeedBot: a live COD confirmation voice agent that tags every call and scores the bot. Built on open source voice tooling.</p>
+    <div class="build">
+      <div><b>1 · Calls in</b>Live calls from SpeedBot, a COD confirmation agent built on LiveKit Agents</div>
+      <div><b>2 · Transcribe</b>Speech to text tuned for Hindi and Hinglish phone audio</div>
+      <div><b>3 · Tag + judge</b>LLM tags outcome and transfer reason; judge scores task success, facts, latency, compliance</div>
+      <div><b>4 · Dashboard</b>Connect, conversion, resolution and transfer rates, plus the top 5 fixes this week</div>
+    </div>
+    <div class="card2" style="border-left:5px solid var(--blue)"><p><b>Status:</b> live. <a href="https://speedbot-jf9t.vercel.app" target="_blank" rel="noopener">Call SpeedBot</a> · <a href="https://github.com/Amrita839/Speedbot" target="_blank" rel="noopener">See the code</a></p></div>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-id="sources" data-name="Sources" aria-label="Sources and contact">
+  <div class="inner">
+    <span class="tag">12 · sources + thanks</span>
+    <h2 class="h2">Every number, <em>traceable</em></h2>
+    <ul class="srclist">
+      <li><a href="https://aninews.in/news/business/bitespeed-launches-ai-voice-agents-for-e-commerce-sees-rapid-adoption-with-100-plus-enterprise-brands20251120111204/">ANI: BiteSpeed launches AI Voice Agents (Nov 2025)</a></li>
+      <li><a href="https://m.thewire.in/article/ptiprnews/bitespeed-crosses-8m-arr-grows-3x-yoy-turns-profitable">The Wire: BiteSpeed crosses $8M ARR, profitable (Jun 2026)</a></li>
+      <li><a href="https://www.editorji.com/business-news/bitespeed-profitability-&-$8m-arr-milestone-1780899237917">Editorji: 2M+ calls a month, 15%+ of D2C GMV</a></li>
+      <li><a href="https://www.cbinsights.com/investor/bitespeed">CB Insights: 50M voice calls, 500+ enterprise brands (Aug 2026)</a></li>
+      <li><a href="https://yourstory.com/2026/01/from-a-shopify-side-project-to-powering-1b-gmv-bitespeed-story">YourStory: BiteSpeed business model</a></li>
+      <li><a href="https://www.bitespeed.co/">bitespeed.co</a></li>
+      <li><a href="https://inc42.com/features/the-unit-economics-of-indias-voice-ai-boom/">Inc42: unit economics of India's voice AI</a></li>
+      <li><a href="https://callfox.in/blog/best-cod-confirmation-apps-shopify-india">COD confirmation apps compared (2026)</a></li>
+      <li><a href="https://caller.digital/ai-voice-bot-for-cod-verification">Caller Digital: outcome pricing (vendor claim)</a></li>
+      <li><a href="https://www.eesel.ai/blog/gorgias-automate-pricing-per-resolution-2026">Gorgias per resolution pricing guide</a></li>
+      <li><a href="https://postscript.io/blog/whats-new-in-postscript-august-2026-product-updates">Postscript: Shopper results (Aug 2026)</a></li>
+      <li><a href="https://www.digitaldawn.in/ai-ecommerce-india/">GoKwik and Shiprocket RTO tools</a></li>
+      <li><a href="https://www.limechat.ai/landing-page-q2-2026">LimeChat: chat + voice agents</a></li>
+      <li><a href="https://inc42.com/features/gupshup-ai-rebuild-can-it-stay-ahead-of-the-platforms-it-runs-on/">Inc42: Gupshup's AI rebuild</a></li>
+      <li><a href="https://www.businesstoday.in/technology/news/story/79-of-indians-avoid-unknown-business-calls-creating-new-challenge-for-brands-report-541499-2026-07-08">Business Today: 79% avoid unknown business calls</a></li>
+      <li><a href="https://www.trai.gov.in/sites/default/files/2026-09/PR_No119of2026.pdf">TRAI press release 119/2026</a></li>
+      <li><a href="https://www.angelone.in/news/economy/trai-introduces-ai-based-spam-checks-5-paise-charge-for-automated-commercial-calls">TRAI A2P charge and AI spam checks</a></li>
+      <li><a href="https://www.cxnetwork.com/contact-center/articles/contact-center-metric-containment-voice-ai/amp">CX Network: containment is misleading</a></li>
+      <li><a href="https://justcall.io/blog/ai-voice-agent-benchmarks-2026.html">JustCall: voice agent benchmarks 2026</a></li>
+      <li><a href="https://speechmatics.com/company/articles-and-news/de-risk-your-voice-agent-11-best-voice-agent-testing-platforms">Speechmatics: voice agent testing platforms</a></li>
+      <li><a href="https://siliconangle.com/?p=773355">SiliconANGLE: Coval raises $28M</a></li>
+      <li><a href="https://worktual.com/insights/voice-bots-for-ecommerce/">Worktual: COD RTO ranges</a></li>
+    </ul>
+    <div class="links">
+      <button class="cta" type="button" id="copyEmail">Copy my email</button>
+      <a class="ghost" href="https://www.linkedin.com/in/amrita-kumari-9026712b7/">LinkedIn</a>
+      <a class="ghost" href="https://github.com/Amrita839">GitHub</a>
+    </div>
+    <p class="copied" id="copied">sharma.amrita15416736@gmail.com</p>
+    <p class="foot">Independent research by Amrita Kumari for the BiteSpeed AI APM Intern application. Not affiliated with BiteSpeed. Public sources only; company figures are their own claims.</p>
+  </div>
+</section>
+
+</main>
+
+<nav class="bottombar" aria-label="Slides">
+  <button class="arrow" id="prev" type="button" aria-label="Previous slide">←</button>
+  <div class="dots" id="dots"></div>
+  <button class="arrow" id="next" type="button" aria-label="Next slide">→</button>
+</nav>
+
+<script>
+(function(){
+  const slides = [...document.querySelectorAll(".slide")];
+  const dots = document.getElementById("dots");
+  let cur = 0;
+  slides.forEach((s,i)=>{
+    const b=document.createElement("button"); b.type="button"; b.textContent=s.dataset.name;
+    b.addEventListener("click",()=>go(i)); dots.appendChild(b);
+  });
+  function go(i, fromHash){
+    if(i<0||i>=slides.length) return;
+    slides.forEach((s,k)=>{ s.classList.toggle("active",k===i); s.classList.toggle("left",k<i); s.setAttribute("aria-hidden",k===i?"false":"true"); });
+    cur=i;
+    [...dots.children].forEach((d,k)=>d.setAttribute("aria-current",k===i?"true":"false"));
+    dots.children[i].scrollIntoView({block:"nearest",inline:"center"});
+    document.getElementById("counter").textContent=String(i+1).padStart(2,"0")+" / "+String(slides.length).padStart(2,"0");
+    document.getElementById("prev").disabled=i===0;
+    document.getElementById("next").disabled=i===slides.length-1;
+    slides[i].scrollTop=0;
+    if(!fromHash){ try{ history.replaceState(null,"","#"+slides[i].dataset.id); }catch(e){} }
+  }
+  document.getElementById("prev").addEventListener("click",()=>go(cur-1));
+  document.getElementById("next").addEventListener("click",()=>go(cur+1));
+  document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(+b.dataset.go)));
+  document.addEventListener("keydown",e=>{
+    if(e.target.closest&&e.target.closest("input,textarea")) return;
+    if(e.key==="ArrowRight") go(cur+1);
+    if(e.key==="ArrowLeft") go(cur-1);
+  });
+  let tx=null,ty=null;
+  document.addEventListener("touchstart",e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+  document.addEventListener("touchend",e=>{
+    if(tx===null) return;
+    const dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
+    if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5&&!e.target.closest(".dots,input,.tablewrap")) go(cur+(dx<0?1:-1));
+    tx=null;
+  },{passive:true});
+  function fromHash(){ const id=location.hash.replace("#",""); const i=slides.findIndex(s=>s.dataset.id===id); go(i>=0?i:0,true); }
+  window.addEventListener("hashchange",fromHash);
+
+  // positioning map
+  const pins=[
+    {n:"BiteSpeed",x:84,y:16,me:true,t:"Commerce native, every channel, Shopify data, 50M+ commerce calls. The only player here doing marketing, sales and support across voice and messaging for D2C."},
+    {n:"GoKwik",x:56,y:20,t:"Checkout and RTO specialist. Scores buyers on 200+ signals and shares RTO risk. Owns the COD decision before the call even happens."},
+    {n:"Shiprocket Engage",x:38,y:30,t:"Logistics native. COD verification, NDR and delivery alerts inside the shipping dashboard, bundled with a tool brands already pay for."},
+    {n:"COD apps",x:14,y:38,t:"Callfox, Caller Digital, Hillteck. One job: confirm COD orders by AI call or IVR. Cheap, instant, some price per outcome."},
+    {n:"Postscript (US)",x:62,y:40,t:"Global benchmark. SMS first, with Shopper AI agents measured against each brand's own automations."},
+    {n:"Gorgias (US)",x:74,y:32,t:"Global benchmark. E commerce helpdesk; AI Agent priced per resolution ($0.90 to 1.00)."},
+    {n:"LimeChat",x:66,y:58,t:"Chat + voice agents across BFSI, auto, real estate and e commerce. Sells speed: production in 14 days."},
+    {n:"Gupshup Voice",x:80,y:74,t:"Messaging infrastructure moving up into AI. Self serve voice console next to WhatsApp, RCS and SMS (Sep 2026)."},
+    {n:"Bolna",x:30,y:76,t:"Voice orchestration for Indian languages. Per minute pricing from ~₹5.5 down to ₹1.75 to 2 at enterprise volume."},
+    {n:"Gnani · Sarvam",x:44,y:88,t:"Model and platform builders for Indian languages. Horizontal, enterprise and BFSI heavy. They set the quality and price floor."}
+  ];
+  const map=document.getElementById("map"), info=document.getElementById("pinInfo");
+  pins.forEach((p,i)=>{
+    const b=document.createElement("button"); b.type="button"; b.className="pin"+(p.me?" me":""); b.textContent=p.n;
+    b.style.left=p.x+"%"; b.style.top=p.y+"%";
+    b.addEventListener("click",()=>show(i)); map.appendChild(b);
+  });
+  function show(i){
+    [...map.querySelectorAll(".pin")].forEach((b,k)=>b.setAttribute("aria-pressed",k===i&&!pins[i].me?"true":"false"));
+    info.innerHTML=`<h3>${pins[i].n}</h3><p>${pins[i].t}</p>`;
+  }
+  show(0);
+
+  // bets tabs
+  const tabs=[...document.querySelectorAll('[role="tab"]')], panels=[...document.querySelectorAll(".idea")];
+  function showBet(i){ tabs.forEach((t,k)=>t.setAttribute("aria-selected",k===i)); panels.forEach((p,k)=>p.classList.toggle("show",k===i)); }
+  tabs.forEach((t,i)=>t.addEventListener("click",()=>showBet(i)));
+  document.querySelectorAll(".nextidea").forEach(b=>b.addEventListener("click",()=>{ if(b.dataset.gonext) go(cur+1); else showBet(+b.dataset.to); }));
+
+  // calculator
+  const inr=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+  function calc(){
+    const o=+c1.value, a=+c2.value, b=Math.min(+c3.value,a), r=+c4.value, k=+c5.value;
+    v1.textContent=o.toLocaleString("en-IN"); v2.textContent=a+"%"; v3.textContent=b+"%"; v4.textContent=inr(r); v5.textContent="₹"+k;
+    const prevented=o*(a-b)/100, saved=prevented*r, spent=o*k;
+    document.getElementById("prevN").textContent=Math.round(prevented).toLocaleString("en-IN");
+    document.getElementById("saved").textContent=inr(saved);
+    document.getElementById("spent").textContent=inr(spent);
+    const net=saved-spent;
+    document.getElementById("net").textContent=(net<0?"−":"")+inr(Math.abs(net));
+  }
+  const [c1,c2,c3,c4,c5,v1,v2,v3,v4,v5]=["c1","c2","c3","c4","c5","v1","v2","v3","v4","v5"].map(id=>document.getElementById(id));
+  [c1,c2,c3,c4,c5].forEach(el=>el.addEventListener("input",calc)); calc();
+
+  document.getElementById("copyEmail").addEventListener("click",async()=>{
+    const out=document.getElementById("copied");
+    try{ await navigator.clipboard.writeText("sharma.amrita15416736@gmail.com"); out.textContent="Copied: sharma.amrita15416736@gmail.com"; }
+    catch(e){ out.textContent="Email: sharma.amrita15416736@gmail.com"; }
+  });
+  fromHash();
+})();
+</script>
+</body>
+</html>
