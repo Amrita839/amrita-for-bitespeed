@@ -3,845 +3,510 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Amrita for BiteSpeed · AI APM</title>
-<meta name="description" content="Amrita Kumari's AI APM Intern application to BiteSpeed: a live COD confirmation voice agent, what broke shipping it, and what she'd build next.">
-<meta property="og:title" content="Amrita for BiteSpeed · AI APM">
-<meta property="og:description" content="An AI APM application with a working voice agent attached.">
+<title>Amrita Kumari · AI APM Intern application · BiteSpeed</title>
+<meta name="description" content="Amrita Kumari, Product Growth Intern at MPL, applying for the AI APM Intern role at BiteSpeed. Includes SpeedBot, a live COD confirmation voice agent she built.">
+<meta property="og:title" content="Amrita Kumari · AI APM Intern application">
+<meta property="og:description" content="Product Growth Intern at MPL. Built SpeedBot, a live AI voice agent for COD confirmation.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* Layout idea: one scrolling page of 8 sections, each borrowing an e-commerce metaphor (call, cart, order tracking, checkout). */
+/* Layout idea: a calm one-page profile. Everything important is visible on scroll; details sit behind "Read more". */
 :root{
-  --blue:#2D5BFF;
-  --blue-deep:#1A3BC9;
-  --blue-soft:#E4EAFF;
-  --ink:#0E1530;
-  --paper:#F3F4F8;
-  --card:#FFFFFF;
-  --muted:#5B6380;
-  --line:#DCE0EC;
-  --sun:#FFD84D;
-  --pink:#FF9EC7;
-  --mint:#8BE3C3;
+  --blue:#2D5BFF; --blue-deep:#1A3BC9; --blue-soft:#E8EDFF;
+  --ink:#0E1530; --paper:#F5F6FA; --card:#FFFFFF; --muted:#5B6380; --line:#E1E4EE;
+  --sun:#FFD84D; --mint:#C9F2E3;
   --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
   --body:"DM Sans","Segoe UI",system-ui,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   color-scheme:light;
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%}
-body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;overflow:hidden;
-  background-image:radial-gradient(var(--line) 1px, transparent 1px);background-size:22px 22px}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6}
 a{color:var(--blue)}
-button{font:inherit;cursor:pointer;color:inherit}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
-h1,h2,h3{font-family:var(--display);margin:0;line-height:1.05;text-wrap:balance}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.1;text-wrap:balance}
 p{margin:0}
-.mono{font-family:var(--mono)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
 
-/* chrome */
-.topbar{position:fixed;top:0;left:0;right:0;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;z-index:20}
-.brand{font-family:var(--display);font-weight:800;font-size:1.05rem;letter-spacing:-.01em}
+/* header */
+header{position:sticky;top:0;z-index:10;background:rgba(245,246,250,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:20px;height:60px}
+.brand{font-family:var(--display);font-weight:800;font-size:1.05rem;text-decoration:none;color:var(--ink)}
 .brand span{color:var(--blue)}
-.top-right{display:flex;align-items:center;gap:12px}
-.counter{font-family:var(--mono);font-size:.8rem;color:var(--muted)}
-.cartbtn{display:flex;align-items:center;gap:8px;background:var(--ink);color:#fff;border:none;border-radius:99px;padding:7px 14px;font-size:.85rem;font-weight:500}
-.cartbtn b{background:var(--sun);color:var(--ink);border-radius:99px;padding:0 8px;font-family:var(--mono);font-size:.78rem}
-.cartbtn.bump{animation:bump .35s}
-@keyframes bump{50%{transform:scale(1.12)}}
+nav{display:flex;gap:4px;margin-left:auto}
+nav a{color:var(--muted);text-decoration:none;font-size:.9rem;font-weight:500;padding:6px 10px;border-radius:99px}
+nav a:hover{color:var(--ink);background:var(--card)}
+.hcta{background:var(--ink);color:#fff;text-decoration:none;border-radius:99px;padding:8px 14px;font-size:.88rem;font-weight:700;white-space:nowrap}
 
-.bottombar{position:fixed;left:0;right:0;bottom:0;height:64px;display:flex;align-items:center;justify-content:center;gap:14px;z-index:20;padding:0 16px}
-.dots{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px;box-shadow:0 6px 20px rgba(14,21,48,.08);overflow-x:auto;max-width:calc(100vw - 140px)}
-.dots button{border:none;background:transparent;border-radius:99px;padding:5px 11px;font-size:.8rem;color:var(--muted);white-space:nowrap}
-.dots button[aria-current="true"]{background:var(--blue);color:#fff}
-.arrow{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:1.1rem;flex:none;box-shadow:0 6px 20px rgba(14,21,48,.08)}
-.arrow:disabled{opacity:.35;cursor:default}
-
-/* slides */
-.deck{position:fixed;inset:0}
-.slide{position:absolute;inset:0;padding:84px 24px 90px;overflow-y:auto;display:flex;justify-content:center;
-  opacity:0;visibility:hidden;transform:translateX(40px);transition:opacity .45s ease, transform .45s ease, visibility 0s .45s}
-.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .45s ease, transform .45s ease}
-.slide.left{transform:translateX(-40px)}
-.inner{width:100%;max-width:1060px;margin:auto 0;display:flex;flex-direction:column;gap:22px}
-.tag{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);width:max-content}
-.tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--blue)}
-.h2{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:800;letter-spacing:-.02em}
-.h2 em{font-style:normal;color:var(--blue)}
-.lede{font-size:1.08rem;color:var(--muted);max-width:60ch}
-.sticker{display:inline-block;font-family:var(--mono);font-size:.74rem;padding:4px 10px;border-radius:99px;background:var(--sun);color:var(--ink);transform:rotate(-3deg);width:max-content}
-.cta{display:inline-flex;align-items:center;gap:8px;background:var(--blue);color:#fff;border:none;border-radius:12px;padding:13px 20px;font-weight:700;text-decoration:none;font-size:1rem;box-shadow:0 8px 0 var(--blue-deep);transition:transform .1s, box-shadow .1s}
-.cta:active{transform:translateY(4px);box-shadow:0 4px 0 var(--blue-deep)}
-.ghost{display:inline-flex;align-items:center;gap:8px;background:transparent;border:2px solid var(--ink);color:var(--ink);border-radius:12px;padding:11px 18px;font-weight:700;text-decoration:none;font-size:1rem}
-
-/* 01 hero */
-.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:40px;align-items:center}
-.hero h1{font-size:clamp(4rem,12vw,9.5rem);font-weight:800;letter-spacing:-.04em;line-height:.9}
+/* hero */
+.hero{padding:80px 0 64px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;right:-180px;top:-160px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(45,91,255,.16),rgba(45,91,255,0) 70%);pointer-events:none}
+.livepill{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;font-weight:600;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 12px 6px 10px;margin-left:10px;vertical-align:middle}
+.livepill i{width:8px;height:8px;border-radius:50%;background:#16A34A;box-shadow:0 0 0 4px rgba(22,163,74,.15)}
+.sticker{display:inline-block;font-family:var(--mono);font-size:.78rem;padding:5px 12px;border-radius:99px;background:var(--sun);transform:rotate(-2deg)}
+.hero h1{font-size:clamp(3.4rem,9.5vw,7rem);font-weight:800;letter-spacing:-.04em;line-height:.9;margin:18px 0 22px}
 .hero h1 span{color:var(--blue)}
-.hero .sub{font-family:var(--display);font-size:clamp(1.15rem,2.2vw,1.5rem);font-weight:500}
-.hero .row{display:flex;gap:14px;flex-wrap:wrap}
-.hint{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
-.notif-stack{display:flex;flex-direction:column;gap:12px}
-.notif{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start;box-shadow:0 10px 30px rgba(14,21,48,.08);animation:pop .5s both}
-.notif:nth-child(2){animation-delay:.25s;margin-left:28px}
-.notif:nth-child(3){animation-delay:.5s}
-.notif:nth-child(4){animation-delay:.75s;margin-left:40px}
-@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}}
-.notif .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-family:var(--display);font-weight:800;flex:none}
-.notif small{display:block;font-family:var(--mono);font-size:.7rem;color:var(--muted)}
-.notif p{font-size:.93rem}
+.role{font-family:var(--display);font-size:clamp(1.25rem,2.6vw,1.7rem);font-weight:600;max-width:820px}
+.role b{color:var(--blue)}
+.intro{color:var(--muted);font-size:1.08rem;max-width:680px;margin-top:12px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:32px}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;transition:transform .15s,box-shadow .15s}
+.fact:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(14,21,48,.07)}
+.fact b{display:block;font-family:var(--display);font-size:1.9rem;font-weight:800;line-height:1.1}
+.fact span{font-size:.9rem;color:var(--muted)}
+.fact.hl{background:var(--blue);border-color:var(--blue);color:#fff}
+.fact.hl span{color:#DCE3FF}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:12px 18px;font-weight:700;text-decoration:none;font-size:1rem;border:2px solid var(--ink);color:var(--ink);background:transparent;cursor:pointer;font-family:inherit}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{background:var(--blue-deep);border-color:var(--blue-deep)}
 
-/* 02 hi */
-.hi{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
-.chatbox{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 14px 40px rgba(14,21,48,.08)}
-.chathead{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
-.av{width:38px;height:38px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700}
-.chathead small{display:block;color:var(--mint);font-size:.75rem;filter:brightness(.7)}
-.msgs{padding:16px;display:flex;flex-direction:column;gap:8px;min-height:340px;background:#F7F8FC}
-.msg{max-width:85%;background:var(--card);border:1px solid var(--line);border-radius:16px;border-top-left-radius:4px;padding:9px 13px;font-size:.95rem;animation:pop .3s both}
-.typing{display:inline-flex;gap:4px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:16px;width:max-content}
-.typing i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:blink 1s infinite}
-.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
-@keyframes blink{50%{opacity:.25}}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.stat{border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:2px;border:1px solid rgba(14,21,48,.08)}
-.stat b{font-family:var(--display);font-size:2.6rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
-.stat span{font-size:.9rem}
-.stat.wide{grid-column:1 / -1}
+/* sections */
+section.block{padding:72px 0;border-top:1px solid var(--line)}
+section.block.alt{background:#FFFFFF}
+.kicker{font-family:var(--mono);font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;color:var(--blue)}
+.h2{font-size:clamp(1.8rem,4vw,2.6rem);font-weight:800;letter-spacing:-.02em;margin:8px 0 10px}
+.lede{color:var(--muted);max-width:680px}
+.grid2{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;margin-top:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
 
-/* 03 cart */
-.carthead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
-.products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.prod{perspective:1000px;min-height:270px}
-.flip{position:relative;width:100%;height:100%;min-height:270px;transition:transform .5s;transform-style:preserve-3d}
-.prod.open .flip{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);background:var(--card);overflow:hidden}
-.face.back{transform:rotateY(180deg);background:var(--ink);color:#fff;border-color:var(--ink)}
-.face .pic{height:62px;border-radius:12px;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1.6rem;color:var(--ink)}
-.face h3{font-size:1.05rem}
-.face .what{font-size:.86rem;color:var(--muted);flex:1}
-.face .actions{display:flex;justify-content:space-between;align-items:center;gap:6px}
-.face .peek{border:none;background:none;color:var(--blue);font-weight:700;font-size:.85rem;padding:0}
-.add{border:none;border-radius:99px;padding:6px 12px;font-size:.8rem;font-weight:700;background:var(--blue);color:#fff}
-.add.added{background:var(--mint);color:var(--ink)}
-.back .lbl{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--sun)}
-.back p{font-size:.84rem;line-height:1.45}
-.back .peek{color:var(--sun)}
-.checkout-bar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:var(--card);border:2px dashed var(--blue);border-radius:16px;padding:14px 18px}
-.checkout-bar p{font-size:.95rem}
-.checkout-bar .cta[disabled]{opacity:.4;box-shadow:none;cursor:not-allowed}
+/* experience */
+.jobs{display:flex;flex-direction:column;gap:14px;margin-top:28px;position:relative;padding-left:28px}
+.jobs::before{content:"";position:absolute;left:7px;top:10px;bottom:10px;width:2px;background:var(--line)}
+.job{position:relative}
+.job::before{content:"";position:absolute;left:-28px;top:24px;width:16px;height:16px;border-radius:50%;background:var(--card);border:3px solid var(--line)}
+.job.now::before{border-color:var(--blue);background:var(--blue);box-shadow:0 0 0 5px var(--blue-soft)}
+.job{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;transition:border-color .15s}
+.job:hover{border-color:#C9D2F0}
+.job.now{border:2px solid var(--blue)}
+.jtop{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.jtop h3{font-size:1.15rem}
+.jtop .when{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+.badge{display:inline-block;font-family:var(--mono);font-size:.68rem;font-weight:600;background:var(--blue);color:#fff;border-radius:99px;padding:2px 8px;margin-left:8px;vertical-align:middle}
+.jrole{color:var(--muted);font-size:.92rem}
+.jsum{margin-top:8px}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--blue);font-weight:700;font-size:.9rem;list-style:none;display:inline-flex;align-items:center;gap:6px;padding:6px 0;min-height:32px}
+summary:hover{text-decoration:underline}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:var(--mono)}
+details[open] summary::after{content:"−"}
+details ul{margin:10px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:.94rem}
+details .more{margin-top:10px;font-size:.94rem;display:flex;flex-direction:column;gap:10px}
 
-/* 04 plot twist */
-.twist{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}
-.switch{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:5px;gap:4px}
-.switch button{border:none;background:none;border-radius:99px;padding:9px 16px;font-weight:700;font-size:.9rem;color:var(--muted)}
-.switch button[aria-pressed="true"]{background:var(--ink);color:#fff}
-.sidecard{border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:14px;min-height:300px;transition:background .3s}
-.sidecard .who{font-family:var(--display);font-size:1.6rem;font-weight:800}
-.kv{display:flex;flex-direction:column;gap:10px}
-.kv div{background:rgba(255,255,255,.65);border-radius:12px;padding:10px 14px}
-.kv small{display:block;font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
-.collide{background:var(--ink);color:#fff;border-radius:18px;padding:18px 20px;font-size:1.02rem}
-.collide b{color:var(--sun)}
-.habit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
-.habit div{background:rgba(255,255,255,.08);border-radius:12px;padding:10px;font-size:.84rem;line-height:1.4}
-.habit span{display:block;font-family:var(--mono);font-size:.7rem;color:var(--mint);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
-@media (max-width:520px){.habit{grid-template-columns:1fr}}
+/* speedbot */
+.feats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.feat{background:var(--paper);border-radius:12px;padding:12px}
+.feat b{display:block;font-size:.95rem}
+.feat span{font-size:.86rem;color:var(--muted)}
+.stack{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.stack span{font-family:var(--mono);font-size:.72rem;border-radius:99px;padding:4px 10px;background:var(--ink);color:#fff}
+.call{background:var(--ink);border-radius:24px;padding:10px}
+.call .in{background:#F7F8FC;border-radius:16px;overflow:hidden}
+.callhead{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--card);border-bottom:1px solid var(--line);font-size:.9rem}
+.av{width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700}
+.callhead small{display:block;color:var(--muted);font-size:.74rem}
+.tx{padding:14px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:86%;padding:8px 12px;border-radius:14px;font-size:.88rem}
+.m.bot{background:var(--card);border:1px solid var(--line);align-self:flex-start;border-top-left-radius:4px}
+.m.me{background:var(--blue);color:#fff;align-self:flex-end;border-top-right-radius:4px}
+.checks{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-top:1px solid var(--line);background:var(--card)}
+.checks span{font-family:var(--mono);font-size:.7rem;border-radius:99px;padding:3px 9px;background:var(--mint)}
+.note{font-size:.82rem;color:var(--muted);margin-top:10px}
+.bugs{display:flex;flex-direction:column;gap:10px}
+.bug{border-left:3px solid var(--blue);padding-left:12px}
+.bug b{display:block}
+.bug span{color:var(--muted)}
 
-/* 05 ideas */
-.tabs{display:flex;gap:8px;flex-wrap:wrap}
-.tabs button{border:2px solid var(--ink);background:var(--card);border-radius:12px;padding:9px 14px;font-weight:700;font-size:.92rem}
-.tabs button[aria-selected="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
-.idea{display:none;grid-template-columns:1.3fr 1fr;gap:20px;align-items:stretch}
-.idea.show{display:grid;animation:pop .35s both}
-.ibox{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:12px}
-.ibox h3{font-size:1.5rem}
-.ibox ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
-.loop{display:flex;flex-wrap:wrap;gap:8px}
-.loop span{background:var(--blue-soft);color:var(--blue-deep);border-radius:99px;padding:6px 12px;font-weight:700;font-size:.85rem}
-.loop span:not(:last-child)::after{content:" →";color:var(--muted)}
-.pager{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:auto;padding-top:8px;border-top:1px dashed var(--line);font-family:var(--mono);font-size:.8rem;color:var(--muted)}
-.nextidea{border:none;background:var(--blue);color:#fff;border-radius:10px;padding:8px 14px;font-family:var(--body);font-weight:700;font-size:.9rem}
-.nextidea.back{background:transparent;color:var(--blue);border:1.5px solid var(--blue)}
-.pulse{animation:pulse 1.6s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(45,91,255,.45)}70%{box-shadow:0 0 0 12px rgba(45,91,255,0)}100%{box-shadow:0 0 0 0 rgba(45,91,255,0)}}
-.bigfact{border-radius:20px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
-.bigfact b{font-family:var(--display);font-size:3.4rem;line-height:1;font-weight:800}
+/* ideas */
+.ideas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:24px;align-items:start}
+.idea h3{font-size:1.1rem;margin-bottom:6px}
+.idea .why{font-size:.92rem;color:var(--muted)}
+.idea .metric{margin-top:10px;font-size:.85rem;background:var(--blue-soft);color:var(--blue-deep);border-radius:10px;padding:8px 10px}
+.idea .metric b{font-family:var(--mono);font-size:.68rem;letter-spacing:.05em;text-transform:uppercase;display:block}
+.idea .num{font-family:var(--mono);font-size:.74rem;color:var(--blue);font-weight:600}
+.idea dl{margin:10px 0 0;font-size:.9rem;display:flex;flex-direction:column;gap:8px}
+.idea dt{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--blue)}
+.idea dd{margin:0}
 
-/* 06 tracking */
-.track{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:22px}
-.steps{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.rail{position:absolute;left:12.5%;right:12.5%;top:21px;height:6px;background:var(--line);border-radius:99px;overflow:hidden}
-.rail i{display:block;height:100%;width:0;background:var(--blue);transition:width .5s}
-.st{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;border:none;background:none;text-align:center;padding:0}
-.st{cursor:pointer}
-.st.nextup .dot{animation:pulse 1.6s infinite;border-color:var(--blue)}
-.st .dot{width:48px;height:48px;border-radius:50%;background:var(--card);border:3px solid var(--line);display:grid;place-items:center;font-family:var(--mono);font-weight:600;transition:all .3s}
-.st.done .dot{background:var(--blue);border-color:var(--blue);color:#fff}
-.st.cur .dot{box-shadow:0 0 0 6px var(--blue-soft)}
-.st b{font-family:var(--display);font-size:1rem}
-.st small{font-family:var(--mono);font-size:.72rem;color:var(--muted)}
-.detail{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start;background:var(--paper);border-radius:16px;padding:18px}
-.detail .badge{font-family:var(--display);font-weight:800;font-size:1.3rem;background:var(--sun);border-radius:12px;padding:10px 14px}
-.detail ul{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5px}
-.wa{display:flex;gap:10px;align-items:center;font-size:.9rem;color:var(--muted)}
-.wa .pill{background:var(--mint);color:var(--ink);font-family:var(--mono);font-size:.72rem;border-radius:99px;padding:3px 9px}
+/* plan */
+.plan{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:24px}
+.step small{font-family:var(--mono);font-size:.74rem;color:var(--blue)}
+.step h3{font-size:1.05rem;margin:4px 0 6px}
+.step p{font-size:.9rem;color:var(--muted)}
 
-/* 07 bot */
-.botwrap{display:grid;grid-template-columns:1fr 1.2fr;gap:28px;align-items:start}
-.botchat{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;height:min(460px,60vh);box-shadow:0 14px 40px rgba(14,21,48,.08)}
-.botmsgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px;background:#F7F8FC}
-.bm{max-width:86%;padding:9px 13px;border-radius:16px;font-size:.94rem;animation:pop .3s both}
-.bm.bot{background:var(--card);border:1px solid var(--line);border-top-left-radius:4px;align-self:flex-start}
-.bm.me{background:var(--blue);color:#fff;border-top-right-radius:4px;align-self:flex-end}
-.chips{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border-top:1px solid var(--line)}
-.chips button{border:1.5px solid var(--blue);background:var(--card);color:var(--blue);border-radius:99px;padding:7px 12px;font-size:.85rem;font-weight:500}
-.chips button:hover{background:var(--blue-soft)}
-.chips button:disabled{opacity:.4}
+/* plan for bitespeed */
+.ev{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:24px}
+.ev .card b{display:block;font-family:var(--display);font-size:1.05rem;margin-bottom:4px}
+.ev .card p{font-size:.92rem;color:var(--muted)}
+.ev .tag{display:inline-block;font-family:var(--mono);font-size:.66rem;letter-spacing:.05em;text-transform:uppercase;color:var(--blue);margin-bottom:8px}
+.problem{margin-top:16px;background:var(--ink);color:#fff;border-radius:18px;padding:20px 22px;font-size:1.05rem}
+.problem b{color:var(--sun)}
+.comp{width:100%;border-collapse:collapse;margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;font-size:.92rem}
+.comp th,.comp td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+.comp th{font-family:var(--mono);font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:#FAFBFD}
+.comp tr:last-child td{border-bottom:none}
+.comp td:first-child{font-weight:700;white-space:nowrap}
+.comp td:last-child{color:var(--blue-deep)}
+.tablewrap{overflow-x:auto}
+.build{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:24px}
+.build .card{border-top:4px solid var(--blue)}
+.build small{font-family:var(--mono);font-size:.72rem;color:var(--blue);font-weight:600}
+.build h3{font-size:1.15rem;margin:6px 0 8px}
+.build p{font-size:.92rem;color:var(--muted)}
+.build .from{margin-top:10px;font-size:.8rem;font-family:var(--mono);color:var(--ink);background:var(--paper);border-radius:8px;padding:6px 8px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.metrics div{background:var(--blue-soft);border-radius:14px;padding:14px}
+.metrics b{display:block;font-family:var(--display);font-size:1rem;color:var(--blue-deep)}
+.metrics span{font-size:.85rem;color:var(--ink)}
+.src{font-size:.85rem}
+.src ul{font-size:.86rem}
+@media (max-width:900px){.ev,.build{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}}
 
-/* 08 checkout */
-.receipt{background:var(--card);border-radius:18px;padding:24px;font-family:var(--mono);font-size:.9rem;display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);
-  mask:radial-gradient(circle 8px at 50% 100%,transparent 98%,#000) 0 0/22px 100% repeat-x;-webkit-mask:radial-gradient(circle 8px at 50% 100%,transparent 98%,#000) 0 0/22px 100%}
-.receipt .ln{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding-bottom:6px}
-.receipt .tot{font-weight:600;font-size:1rem;border-bottom:none}
-.final{display:grid;grid-template-columns:1.2fr 1fr;gap:36px;align-items:center}
-.final h2{font-size:clamp(3rem,9vw,6.5rem);font-weight:800;letter-spacing:-.04em;line-height:.9}
-.final h2 span{color:var(--blue)}
+/* contact */
+.contact{background:var(--ink);color:#fff;border-radius:24px;padding:36px;display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:center}
+.contact h2{font-size:clamp(2rem,5vw,3.2rem);font-weight:800;letter-spacing:-.03em}
+.contact p{color:#C7CCE0;margin-top:10px}
 .links{display:flex;flex-wrap:wrap;gap:10px}
-.copied{font-family:var(--mono);font-size:.8rem;color:var(--blue);min-height:1.2em}
-.foot{font-size:.78rem;color:var(--muted)}
+.links a,.links button{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 14px;text-decoration:none;font-weight:600;font-size:.92rem;font-family:inherit;cursor:pointer}
+.links .primary{background:var(--blue);border-color:var(--blue)}
+.copied{font-family:var(--mono);font-size:.8rem;color:var(--sun);min-height:1.3em;margin-top:8px}
+footer{color:var(--muted);font-size:.8rem;padding:24px 0 40px}
 
 @media (max-width:900px){
-  .hero,.hi,.twist,.botwrap,.final,.idea.show{grid-template-columns:1fr}
-  .products{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .notif-stack{display:none}
-  .dots button{padding:5px 9px}
+  .facts{grid-template-columns:1fr 1fr}
+  .grid2,.contact{grid-template-columns:1fr}
+  .ideas,.plan{grid-template-columns:1fr 1fr}
+  header .wrap{flex-wrap:wrap;height:auto;padding-top:10px;padding-bottom:8px;row-gap:6px}
+  nav{order:3;width:100%;margin-left:0;overflow-x:auto;scrollbar-width:none}
+  nav a{padding:5px 10px 5px 0}
+  header .hcta{margin-left:auto}
+  .jobs{padding-left:22px}.job::before{left:-22px}
 }
-@media (max-width:520px){
-  .products{grid-template-columns:1fr}
-  .stats{grid-template-columns:1fr 1fr}
-  .steps small{display:none}
-  .detail{grid-template-columns:1fr}
-  .topbar{padding:0 14px}
-  .counter{display:none}
+@media (max-width:560px){
+  .ideas,.plan,.feats{grid-template-columns:1fr}
+  .hero{padding:48px 0 40px}
+  .contact{padding:24px}
 }
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important;transition:none!important}
-}
-
-/* ---- AI APM additions ---- */
-.steps5{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.steps5 .rail{left:10%;right:10%}
-.loopsteps{display:flex;flex-wrap:wrap;gap:8px}
-.loopsteps button{border:2px solid var(--ink);background:var(--card);border-radius:12px;padding:9px 14px;font-weight:700;font-size:.92rem}
-.loopsteps button[aria-pressed="true"]{background:var(--ink);color:#fff}
-.loopcard{border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:12px;min-height:240px;transition:background .3s}
-.loopcard .big{font-family:var(--display);font-size:1.9rem;font-weight:800;line-height:1.05}
-.loopcard .ex{background:rgba(255,255,255,.7);border-radius:12px;padding:12px 14px}
-.loopcard .ex small{display:block;font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:2px}
-.ailens{background:var(--ink);color:#fff;border-radius:18px;padding:18px 20px}
-.ailens b{color:var(--sun)}
-.prd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.prd div{background:var(--paper);border-radius:12px;padding:10px 12px;font-size:.9rem;line-height:1.45}
-.prd small{display:block;font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--blue);margin-bottom:3px}
-.prd .full{grid-column:1 / -1}
-.effort{display:inline-flex;gap:6px;flex-wrap:wrap}
-.effort span{font-family:var(--mono);font-size:.72rem;border-radius:99px;padding:3px 9px;background:var(--blue-soft);color:var(--blue-deep)}
-.rice{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:start}
-.rice-rows{display:flex;flex-direction:column;gap:12px}
-.rice-row{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
-.rice-row h4{margin:0;font-family:var(--display);font-size:1rem}
-.sl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.sl label{font-family:var(--mono);font-size:.7rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
-.sl label b{color:var(--ink);font-size:.85rem}
-.sl input{width:100%;accent-color:var(--blue)}
-.rank{background:var(--ink);color:#fff;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}
-.rank h4{margin:0;font-family:var(--display);font-size:1.1rem;color:var(--sun)}
-.bar{display:flex;flex-direction:column;gap:4px}
-.bar span{font-size:.88rem;display:flex;justify-content:space-between;gap:8px}
-.bar i{display:block;height:10px;border-radius:99px;background:var(--blue);transition:width .3s}
-.bar:first-of-type i{background:var(--sun)}
-@media (max-width:900px){ .rice{grid-template-columns:1fr} }
-@media (max-width:520px){ .prd{grid-template-columns:1fr} .sl{grid-template-columns:repeat(2,minmax(0,1fr))} .steps5 small{display:none} }
-
-.prod,.flip{min-height:290px}
-
-/* ---- SpeedBot room ---- */
-.sb{display:grid;grid-template-columns:1.15fr 1fr;gap:26px;align-items:start}
-.feats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.feat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:4px}
-.feat small{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--blue)}
-.feat b{font-family:var(--display);font-size:1.02rem}
-.feat p{font-size:.86rem;color:var(--muted);line-height:1.45}
-.stack{display:flex;flex-wrap:wrap;gap:6px}
-.stack span{font-family:var(--mono);font-size:.72rem;border-radius:99px;padding:4px 10px;background:var(--ink);color:#fff}
-.phone{background:var(--ink);border-radius:30px;padding:12px;box-shadow:0 20px 50px rgba(14,21,48,.25)}
-.screen{background:#F7F8FC;border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
-.callhead{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--card);border-bottom:1px solid var(--line)}
-.callhead .live{margin-left:auto;font-family:var(--mono);font-size:.7rem;color:#DC2626;display:flex;align-items:center;gap:6px}
-.callhead .live::before{content:"";width:7px;height:7px;border-radius:50%;background:#DC2626;animation:blink 1s infinite}
-.tx{padding:14px;display:flex;flex-direction:column;gap:8px;min-height:330px}
-.tx .bm{font-size:.86rem}
-.tx .who{display:block;font-family:var(--mono);font-size:.64rem;opacity:.7;margin-top:3px}
-.verdict{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--line);background:var(--card)}
-.verdict span{font-family:var(--mono);font-size:.7rem;border-radius:99px;padding:3px 9px;background:var(--blue-soft);color:var(--blue-deep)}
-.verdict span.ok{background:var(--mint);color:var(--ink)}
-.small-note{font-size:.78rem;color:var(--muted)}
-
-/* ---- ship log ---- */
-.loopcard .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.loopcard .metric{background:var(--ink);color:#fff;border-radius:12px;padding:10px 14px;font-size:.9rem}
-.loopcard .metric small{color:var(--sun)}
-.bugno{font-family:var(--mono);font-size:.72rem;background:var(--ink);color:#fff;border-radius:99px;padding:3px 9px;width:max-content}
-
-@media (max-width:900px){ .sb{grid-template-columns:1fr} }
-@media (max-width:520px){ .feats{grid-template-columns:1fr} .loopcard .row2{grid-template-columns:1fr} }
-.products{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media (max-width:900px){ .products{grid-template-columns:repeat(2,minmax(0,1fr))} }
-@media (max-width:520px){ .products{grid-template-columns:1fr} }
-.prod,.flip{min-height:300px}
-.idea{align-items:start}
-.bigfact{justify-content:flex-start}
-
-/* ---- simple scrolling layout (easier navigation) ---- */
-body{overflow:auto;height:auto}
-html{scroll-behavior:smooth;scroll-padding-top:70px}
-.deck{position:static}
-.slide{position:relative;inset:auto;opacity:1;visibility:visible;transform:none!important;transition:none;overflow:visible;padding:56px 24px;min-height:auto}
-.slide:first-child{padding-top:100px;min-height:92vh}
-.slide:nth-child(even){background:rgba(255,255,255,.55)}
-.topbar{background:rgba(243,244,248,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);gap:16px}
-.topnav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
-.topnav::-webkit-scrollbar{display:none}
-.topnav a{text-decoration:none;color:var(--muted);font-size:.85rem;font-weight:500;padding:6px 10px;border-radius:99px;white-space:nowrap}
-.topnav a:hover{color:var(--ink);background:var(--card)}
-.topnav a.on{background:var(--blue);color:#fff}
-.topcta{background:var(--ink);color:#fff;text-decoration:none;border-radius:99px;padding:7px 14px;font-size:.85rem;font-weight:600;white-space:nowrap}
-.bottombar,.counter,.cartbtn{display:none!important}
-/* cards: everything visible, no flipping */
-.prod,.flip{min-height:0;perspective:none}
-.jd{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;height:100%}
-.jd .pic{height:52px;border-radius:12px;display:grid;place-items:center;font-size:1.5rem}
-.jd h3{font-size:1.08rem}
-.jd .what{font-size:.86rem;color:var(--muted)}
-.jd .lbl{font-family:var(--mono);font-size:.66rem;text-transform:uppercase;letter-spacing:.06em;color:var(--blue);margin-top:4px}
-.jd p{font-size:.86rem;line-height:1.45}
-.jd .rc{background:var(--paper);border-radius:10px;padding:8px 10px}
-@media (max-width:900px){ .topnav{display:none} .slide{padding:44px 18px} }
+@media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} }
 </style>
 </head>
 <body>
 
-<div class="topbar">
-  <div class="brand">amrita<span>.</span> × bitespeed <span style="color:var(--muted);font-weight:500;font-size:.85rem">/ AI APM</span></div>
-  <nav class="topnav" id="topnav" aria-label="Sections"></nav>
-  <div class="top-right">
-    <a class="topcta" href="https://speedbot-jf9t.vercel.app" target="_blank" rel="noopener">Try SpeedBot ↗</a>
-    <span class="counter" id="counter"></span>
-    <button class="cartbtn" id="cartBtn" type="button" hidden><b id="cartCount"></b></button>
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top">amrita<span>.</span></a>
+    <nav aria-label="Sections">
+      <a href="#problem">My plan</a>
+      <a href="#speedbot">SpeedBot</a>
+      <a href="#experience">Experience</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <a class="hcta" href="https://speedbot-jf9t.vercel.app" target="_blank" rel="noopener">Try SpeedBot ↗</a>
   </div>
-</div>
+</header>
 
-<main class="deck" id="deck">
-
-  <!-- 01 -->
-  <section class="slide active" data-id="start" data-name="Start" aria-label="Start">
-    <div class="inner hero">
-      <div style="display:flex;flex-direction:column;gap:20px">
-        <span class="sticker">AI APM Intern application, plus a voice agent I shipped</span>
-        <h1>AMRITA<span>.</span></h1>
-        <p class="sub">I didn't write you a cover letter. <b>I built a COD confirmation voice agent</b>, broke it, fixed it, and measured it.</p>
-        <p class="lede">You said this isn't a PRDs and tickets role. So here's a working prototype, the bugs it taught me about, and what I'd build next at BiteSpeed.</p>
-        <div class="row">
-          <button class="cta" type="button" data-go="1">Start the tour →</button>
-          <a class="ghost" href="https://speedbot-jf9t.vercel.app" target="_blank" rel="noopener">Call SpeedBot ↗</a>
-        </div>
-        <span class="hint">Scroll down, or use the menu at the top.</span>
+<main id="top">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap">
+      <span class="sticker">AI APM Intern application · BiteSpeed</span>
+      <h1>AMRITA<span>.</span></h1>
+      <p class="role">Product Growth Intern at <b>MPL</b> <span class="livepill"><i></i>working now</span><br>Final year CSE at VIT Vellore.</p>
+      <p class="intro">I looked at where BiteSpeed's customers struggle today, how competitors handle the same problem, and what I would build. I also built SpeedBot, a working voice agent, to test part of the idea.</p>
+      <div class="facts">
+        <div class="fact hl"><b>MPL</b><span>Product Growth Intern since Sep 2026</span></div>
+        <div class="fact"><b>3×</b><span>content views in 2 months from experiments I ran</span></div>
+        <div class="fact"><b>200+</b><span>customer discovery calls and demos</span></div>
+        <div class="fact"><b>1</b><span>live AI voice agent, built and shipped by me</span></div>
       </div>
-      <div class="notif-stack" aria-hidden="true">
-        <div class="notif"><div class="ic" style="background:var(--blue-soft)">📞</div><div><small>SpeedBot · just now</small><p>COD order #KS-1042 confirmed by an AI call in Hinglish</p></div></div>
-        <div class="notif"><div class="ic" style="background:var(--mint)">✓</div><div><small>Call review</small><p>Tagged, scored on 7 checks, logged to the dashboard</p></div></div>
-        <div class="notif"><div class="ic" style="background:var(--sun)">6</div><div><small>Duration</small><p>6 months, full time, Bangalore office. Confirmed.</p></div></div>
-        <div class="notif"><div class="ic" style="background:var(--pink)">!</div><div><small>Cart reminder</small><p>Don't abandon this cart. You literally sell the fix for that.</p></div></div>
+      <div class="btns">
+        <a class="btn primary" href="https://speedbot-jf9t.vercel.app" target="_blank" rel="noopener">Try SpeedBot ↗</a>
+        <a class="btn" href="#problem">See my plan for BiteSpeed</a>
+      </div>
+      <p class="note">Available for 6 months, full time, in office.</p>
+    </div>
+  </section>
+
+  <!-- PROBLEM -->
+  <section class="block" id="problem">
+    <div class="wrap">
+      <span class="kicker">01 · The problem</span>
+      <h2 class="h2">Brands do best when a person sets them up. That doesn't scale to every brand.</h2>
+      <p class="lede">I read BiteSpeed's recent public reviews on Shopify and Trustpilot. The same pattern kept coming up.</p>
+      <div class="ev">
+        <div class="card"><span class="tag">Happy reviews</span><b>They name a person</b><p>Many 5 star reviews thank a specific onboarding manager by name for setting up the flows. The result depends on that human.</p></div>
+        <div class="card"><span class="tag">Unhappy reviews</span><b>Help fades after onboarding</b><p>Several 1 star reviews from 2026 describe no reply after setup, demo requests going unanswered, or an integration that never connected properly.</p></div>
+        <div class="card"><span class="tag">Scale</span><b>The gap grows with every brand</b><p>BiteSpeed now serves 6,000+ brands and 500+ enterprise brands on voice. Setting up and tuning each brand by hand gets harder as the list grows.</p></div>
+      </div>
+      <p class="problem"><b>The product problem:</b> setting up, testing and improving a voice agent still depends on BiteSpeed's team. When a brand gets less of that time, it can stall before seeing results. BiteSpeed rates 4.7 on Shopify and about 2.8 on Trustpilot, so the unhappy cases are a minority, but a costly one.</p>
+    </div>
+  </section>
+
+  <!-- COMPETITORS -->
+  <section class="block alt" id="competitors">
+    <div class="wrap">
+      <span class="kicker">02 · How others solve it</span>
+      <h2 class="h2">Competitors are automating setup, testing and quality checks</h2>
+      <div class="tablewrap">
+        <table class="comp">
+          <thead><tr><th>Company</th><th>What they do</th><th>What BiteSpeed can borrow</th></tr></thead>
+          <tbody>
+            <tr><td>Klaviyo</td><td>Its Customer Agent reads the brand's store during setup. Brands configure it by chatting with it, and can describe new skills in plain words and test them in simulations (Dec 2026).</td><td>Set up a voice agent from the Shopify store, by conversation</td></tr>
+            <tr><td>Gorgias</td><td>Brands write "Guidance" in plain language, follow a setup checklist, and test every change with test conversations before publishing.</td><td>No change goes live without a test</td></tr>
+            <tr><td>LimeChat</td><td>Goes live in about 11 to 14 days, runs thousands of test cases before launch, then trains the brand's team to own changes in its Agent Studio.</td><td>A test suite with a visible pass rate, then hand control to the brand</td></tr>
+            <tr><td>Retell AI</td><td>Post call analysis on every call, plus AI QA that samples calls, scores them and links each failure to the exact moment in the transcript.</td><td>Automatic quality checks after launch, with reasons</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </section>
 
-  <!-- 02 -->
-  <section class="slide" data-id="hi" data-name="Hi" aria-label="About me">
-    <div class="inner">
-      <span class="tag">02 · hi, it's me</span>
-      <h2 class="h2">The 10 second <em>version of me</em></h2>
-      <div class="hi">
-        <div class="chatbox">
-          <div class="chathead"><div class="av">A</div><div><b>Amrita Kumari</b><small>online · replying fast</small></div></div>
-          <div class="msgs" id="hiMsgs" aria-live="polite"></div>
-        </div>
-        <div class="stats">
-          <div class="stat" style="background:var(--blue);color:#fff"><b data-count="200" data-suffix="+">200+</b><span>customer discovery calls and demos (Hintro AI)</span></div>
-          <div class="stat" style="background:var(--sun)"><b data-count="4">4</b><span>startups across B2C gaming, AI SaaS and fintech</span></div>
-          <div class="stat" style="background:var(--mint)"><b data-count="1">1</b><span>live AI voice agent, shipped end to end (SpeedBot)</span></div>
-          <div class="stat" style="background:var(--pink)"><b data-count="3" data-suffix="×">3×</b><span>content views in 2 months from experiments at MPL</span></div>
-          <div class="stat wide" style="background:var(--card)"><b data-count="6">6</b><span>months, full time, in office. Yes, I read the internship details.</span></div>
-        </div>
+  <!-- SOLUTION -->
+  <section class="block" id="solution">
+    <div class="wrap">
+      <span class="kicker">03 · What I'd build</span>
+      <h2 class="h2">Voice Autopilot: set up, test and monitor a voice agent without waiting for a person</h2>
+      <p class="lede">Three parts, each taken from what already works for a competitor, built on BiteSpeed's own Shopify data and 50M+ call history.</p>
+      <div class="build">
+        <div class="card"><small>Step 1 · Set up</small><h3>Agent drafts itself from the store</h3><p>It reads the brand's catalog, COD rules, delivery times and return policy, and drafts the COD confirmation and cart recovery calls. The brand edits by typing, for example "offer ₹50 off for UPI" or "don't call after 9 pm".</p><p class="from">Borrowed from Klaviyo, Gorgias</p></div>
+        <div class="card"><small>Step 2 · Test</small><h3>Test calls before go live</h3><p>The system generates test calls in Hindi, English and Hinglish: silence, an upset shopper, a wrong address, a request for a human. The brand sees a pass rate and can launch once it clears the bar.</p><p class="from">Borrowed from LimeChat, Gorgias</p></div>
+        <div class="card"><small>Step 3 · Monitor</small><h3>Health checks after launch</h3><p>An AI reviewer scores every call and tags why calls fail or transfer. A weekly health report goes to the brand, and BiteSpeed's team gets an alert when connect or confirmation rates drop, before the brand leaves.</p><p class="from">Borrowed from Retell AI</p></div>
       </div>
+      <div class="metrics">
+        <div><b>Time to first live call</b><span>days from signup to the first live voice call</span></div>
+        <div><b>Live within 7 days</b><span>share of new brands live in a week</span></div>
+        <div><b>90 day retention</b><span>for brands with little CSM time</span></div>
+        <div><b>Avoidable transfers</b><span>down, with confirmations flat or up</span></div>
+      </div>
+      <p class="note" style="margin-top:14px">How I'd roll it out: start with step 3 for existing brands (lowest risk, quickest signal), then step 2, then step 1 for new signups, each with a holdout group.</p>
+      <details class="src">
+        <summary>Sources</summary>
+        <ul>
+          <li><a href="https://apps.shopify.com/bitespeed-fb-messenger-chatbot/reviews" target="_blank" rel="noopener">BiteSpeed reviews on the Shopify App Store</a></li>
+          <li><a href="https://www.trustpilot.com/review/bitespeed.co" target="_blank" rel="noopener">BiteSpeed on Trustpilot</a></li>
+          <li><a href="https://www.forbesindia.com/article/upfront/brand-connect/bitespeed-launches-ai-marketer-for-e-commerce-aims-to-automate-the-entire-customer-marketing-lifecycle/2993779/1" target="_blank" rel="noopener">Forbes India: BiteSpeed AI Marketer, 6,000+ brands</a></li>
+          <li><a href="https://www.aninews.in/news/business/bitespeed-launches-ai-creative-studio-aims-to-build-the-higgsfield-for-e-commerce20261111114849/" target="_blank" rel="noopener">ANI: AI Voice Agents past 50 million calls (Nov 2026)</a></li>
+          <li><a href="https://www.klaviyo.com/blog/klaviyo-composer-customer-agent-launch" target="_blank" rel="noopener">Klaviyo: Composer and Customer Agent update (Dec 2026)</a></li>
+          <li><a href="https://docs.gorgias.com/en-US/set-up-and-go-live-with-ai-agent-500219" target="_blank" rel="noopener">Gorgias: set up and go live with AI Agent</a></li>
+          <li><a href="https://www.limechat.ai/landing-page-q2-2026" target="_blank" rel="noopener">LimeChat: chat and voice agents, go live process</a></li>
+          <li><a href="https://retellai.com/features/ai-qa" target="_blank" rel="noopener">Retell AI: AI QA</a></li>
+        </ul>
+      </details>
     </div>
   </section>
 
-  <!-- 03 -->
-  <section class="slide" data-id="speedbot" data-name="SpeedBot" aria-label="SpeedBot, the voice agent I built">
-    <div class="inner">
-      <span class="tag">03 · exhibit A</span>
-      <h2 class="h2">You sell AI voice agents. <em>I built a small one.</em></h2>
-      <div class="sb">
-        <div style="display:flex;flex-direction:column;gap:14px">
-          <p class="lede">SpeedBot calls a shopper about a cash on delivery order, confirms it, checks the address, offers a UPI discount, and hands off to a human when it should. Then an LLM reviews the call. It's live, so go call it.</p>
+  <!-- SPEEDBOT -->
+  <section class="block alt" id="speedbot">
+    <div class="wrap">
+      <span class="kicker">04 · Proof</span>
+      <h2 class="h2">SpeedBot: I built a small version of steps 2 and 3</h2>
+      <p class="lede">SpeedBot calls a shopper about a cash on delivery order in Hindi, English or Hinglish. It confirms the order, checks the address, offers a UPI discount and hands off to a person when needed; after the call, an LLM reviews and scores it.</p>
+      <div class="grid2">
+        <div class="card">
           <div class="feats">
-            <div class="feat"><small>Conversation flow</small><b>COD confirmation, end to end</b><p>Order read back, address check, prepaid offer, plus cancel with reason, callback and transfer paths. Hindi, English and Hinglish.</p></div>
-            <div class="feat"><small>Automated call tagger</small><b>Every call gets a label</b><p>Outcome, reason and order tags like <span class="mono">speedbot:cancelled</span> and <span class="mono">reason:ordered-by-mistake</span>.</p></div>
-            <div class="feat"><small>Bot quality checker</small><b>An LLM judge on every call</b><p>7 checks: AI disclosure, order read back, address confirmed, max one reprompt, no OTP or card asks, latency, clear outcome.</p></div>
-            <div class="feat"><small>Metrics dashboard</small><b>The numbers your JD lists</b><p>Connect, confirmed, cancelled before dispatch, transfers by reason, prepaid conversion, latency, quality.</p></div>
+            <div class="feat"><b>Conversation flow</b><span>Confirm, change address, cancel with a reason, call back later, or talk to a person.</span></div>
+            <div class="feat"><b>Call tagger</b><span>Every call gets an outcome and a reason, written back as order tags.</span></div>
+            <div class="feat"><b>Quality checker</b><span>An LLM scores each call on 7 checks, like AI disclosure and no OTP requests.</span></div>
+            <div class="feat"><b>Dashboard</b><span>Connect rate, confirmations, transfers by reason, prepaid conversion, latency.</span></div>
           </div>
-          <div class="stack" aria-label="Tech stack"><span>LiveKit Agents</span><span>Sarvam speech (Hindi + English)</span><span>Gemini</span><span>Supabase</span><span>Vercel</span><span>Railway</span></div>
-          <div class="row" style="display:flex;gap:12px;flex-wrap:wrap">
-            <a class="cta" href="https://speedbot-jf9t.vercel.app" target="_blank" rel="noopener">Call SpeedBot ↗</a>
-            <a class="ghost" href="https://github.com/Amrita839/Speedbot" target="_blank" rel="noopener">See the code ↗</a>
+          <div class="stack"><span>LiveKit Agents</span><span>Sarvam speech</span><span>Gemini</span><span>Supabase</span><span>Vercel</span><span>Railway</span></div>
+          <div class="btns" style="margin-top:18px">
+            <a class="btn primary" href="https://speedbot-jf9t.vercel.app" target="_blank" rel="noopener">Try it live ↗</a>
+            <a class="btn" href="https://github.com/Amrita839/Speedbot" target="_blank" rel="noopener">See the code ↗</a>
           </div>
-          <p class="small-note">Built on free tiers. The voice agent is adapted from LiveKit's open source outbound caller example (MIT); the flow, tagging, judge and dashboard are mine.</p>
-        </div>
-        <div class="phone" aria-label="Transcript from a real SpeedBot test call">
-          <div class="screen">
-            <div class="callhead"><div class="av">A</div><div><b>Asha · SpeedBot</b><small style="display:block;font-size:.72rem;color:var(--muted)">Kora Skincare (fictional store)</small></div><span class="live" id="callTimer">00:00</span></div>
-            <div class="tx botmsgs" id="sbTx" aria-live="polite"></div>
-            <div class="verdict" id="sbVerdict"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 04 -->
-  <section class="slide" data-id="cart" data-name="Your JD" aria-label="Job description as a cart">
-    <div class="inner">
-      <div class="carthead">
-        <div style="display:flex;flex-direction:column;gap:10px">
-          <span class="tag">04 · your JD, line by line</span>
-          <h2 class="h2">Six things your JD asks for. <em>Proof for each.</em></h2>
-          <p class="lede">Each card is a line from your JD: how I'd do it at BiteSpeed, and what I've already done.</p>
-        </div>
-      </div>
-      <div class="products" id="products"></div>
-      <button id="checkoutBtn" type="button" hidden></button>
-    </div>
-  </section>
-
-  <!-- 05 -->
-  <section class="slide" data-id="ship-log" data-name="Ship log" aria-label="What broke while shipping SpeedBot">
-    <div class="inner">
-      <span class="tag">05 · ship log</span>
-      <h2 class="h2">What broke when I shipped it, <em>and what it taught me</em></h2>
-      <div class="twist">
-        <div style="display:flex;flex-direction:column;gap:16px">
-          <p class="lede">Your JD says "get into the weeds". These are the weeds: five real breakages from test calls, the fix, and the lesson for running a voice product.</p>
-          <div class="loopsteps" role="group" aria-label="Bugs" id="loopBtns"></div>
-          <div class="ailens"><b>The pattern:</b> almost nothing broke in the AI's "intelligence". It broke in latency, cost limits, infrastructure and reporting. That's where I'd expect real voice products to win or lose too.</div>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:12px">
-          <div class="loopcard" id="loopCard"></div>
-          <div class="pager" style="border:none;padding:0"><span id="loopHint">Bug 1 of 5</span><button type="button" class="nextidea pulse" id="loopNext">Next bug →</button></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 06 -->
-  <section class="slide" data-id="ai-bets" data-name="AI bets" aria-label="Voice AI product ideas for BiteSpeed">
-    <div class="inner">
-      <span class="tag">06 · what I'd build next</span>
-      <h2 class="h2">3 mini PRDs, <em>then you prioritise</em></h2>
-      <p class="lede">Built from public info and what I learned shipping SpeedBot, so these are hypotheses to test with your call data, not answers.</p>
-      <div class="tabs" role="tablist" aria-label="AI bets">
-        <button role="tab" type="button" aria-selected="true" data-tab="0" id="t0">1 · Fewer human transfers</button>
-        <button role="tab" type="button" aria-selected="false" data-tab="1" id="t1">2 · Quality checker at scale</button>
-        <button role="tab" type="button" aria-selected="false" data-tab="2" id="t2">3 · Pickup booster</button>
-        <button role="tab" type="button" aria-selected="false" data-tab="3" id="t3">4 · You prioritise</button>
-      </div>
-
-      <div class="idea show" role="tabpanel" aria-labelledby="t0">
-        <div class="ibox">
-          <h3>"Too many calls are going to human agents"</h3>
-          <div class="prd">
-            <div class="full"><small>Problem</small>Each avoidable transfer costs agent time and slows the brand's COD queue. But some transfers are right: an upset shopper or a complex issue should reach a person fast.</div>
-            <div><small>Users</small>Brand ops lead watching transfer rate; BiteSpeed CS and prompt engineers</div>
-            <div><small>Hypothesis</small>Most avoidable transfers come from a few causes: the bot didn't understand, a question it can't answer (delivery date, returns), or friction before the shopper asks for a human</div>
-            <div class="full"><small>Requirements</small>Tag every transfer with a reason. Weekly top reasons report per brand. Answers for the top 3 unanswered questions. One reprompt max, then a clear choice ("ship it, yes or no?") before transferring.</div>
-            <div class="full"><small>Edge cases</small>Shopper asks for a human in the first line (always allow). Upset shopper (transfer fast, don't argue). Code mixed Hinglish. Background noise. Someone else picks up the phone.</div>
-            <div class="full"><small>Success metric</small>Avoidable transfer rate down, with confirmation rate and complaints flat or better (the guardrails).</div>
-          </div>
-          <div class="pager"><span>Bet 1 of 3</span><button type="button" class="nextidea pulse" data-to="1">Next bet →</button></div>
-        </div>
-        <div class="bigfact" style="background:var(--blue);color:#fff">
-          <b>1 tag</b>
-          <p>You can't fix transfers you haven't labelled. SpeedBot already tags each transfer by reason: asked for a human, upset, bot didn't understand, or went silent.</p>
-        </div>
-      </div>
-
-      <div class="idea" role="tabpanel" aria-labelledby="t1">
-        <div class="ibox">
-          <h3>Bot quality checker, on every call</h3>
-          <div class="prd">
-            <div class="full"><small>Problem</small>QA teams can only listen to a small share of calls, so a broken script or a bad prompt change can run for days before anyone notices.</div>
-            <div><small>User</small>BiteSpeed QA and prompt engineers; brand ops leads</div>
-            <div><small>Where AI helps</small>An LLM judge scores every transcript against a checklist and puts the lowest scoring calls in a review queue</div>
-            <div class="full"><small>Requirements</small>A checklist each brand can edit. Compliance checks (AI disclosure, no OTP or card requests). A reason for every flag. Weekly agreement rate between the judge and human QA.</div>
-            <div class="full"><small>Edge cases</small>Judge disagrees with the bot's own outcome. Speech to text errors in the transcript. Scoring Hindi and English calls fairly.</div>
-            <div><small>MVP</small>SpeedBot's judge + a review queue sorted by lowest score</div>
-            <div><small>Success metric</small>Share of calls reviewed automatically; agreement between the judge and human QA; time to catch a broken script</div>
-          </div>
-          <div class="pager"><button type="button" class="nextidea back" data-to="0">← Previous</button><span>Bet 2 of 3</span><button type="button" class="nextidea pulse" data-to="2">Next bet →</button></div>
-        </div>
-        <div class="bigfact" style="background:var(--sun)">
-          <b>7 checks</b>
-          <p>SpeedBot's judge already scores every call on 7 checks and says when it disagrees with the outcome the bot recorded.</p>
-        </div>
-      </div>
-
-      <div class="idea" role="tabpanel" aria-labelledby="t2">
-        <div class="ibox">
-          <h3>Pickup booster: raise connect rate before the call starts</h3>
-          <div class="prd">
-            <div class="full"><small>Problem</small>Connect rate caps every other voice metric. If the shopper doesn't pick up, the best conversation flow never runs.</div>
-            <div><small>User</small>D2C brand running COD confirmation and cart recovery calls</div>
-            <div><small>Idea</small>A WhatsApp heads up ("Kora will call in 2 minutes to confirm your order"), calling at the hour the shopper usually orders, and smarter retry timing</div>
-            <div class="full"><small>Requirements</small>A/B test heads up vs none, with a holdout. Retry rules by time of day. Follow TRAI calling rules and honour opt outs.</div>
-            <div class="full"><small>Edge cases</small>Shopper replies on WhatsApp instead (confirm there, skip the call). DND numbers. One shopper with several orders.</div>
-            <div class="full"><small>Success metric</small>Connect rate and confirmations per order up; opt outs flat.</div>
-          </div>
-          <div class="pager"><button type="button" class="nextidea back" data-to="1">← Previous</button><span>Bet 3 of 3</span><button type="button" class="nextidea pulse" data-to="3">Now prioritise them →</button></div>
-        </div>
-        <div class="bigfact" style="background:var(--pink)">
-          <b>79%</b>
-          <p>of Indians avoid unknown business calls (Truecaller × Kantar study, Jul 2026). Pickup is the first step of the funnel.</p>
-        </div>
-      </div>
-
-      <div class="idea" role="tabpanel" aria-labelledby="t3">
-        <div class="rice">
-          <div class="rice-rows" id="riceRows"></div>
-          <div style="display:flex;flex-direction:column;gap:12px">
-            <div class="rank" aria-live="polite">
-              <h4>Live ranking (RICE score)</h4>
-              <div id="riceRank"></div>
-              <p style="font-size:.82rem;opacity:.8">Score = Reach × Impact × Confidence ÷ Effort. These are my guesses from the outside. With real call data, they'd change. Move the sliders if you disagree.</p>
+          <details>
+            <summary>Read more: what broke and what I learned</summary>
+            <div class="more bugs">
+              <div class="bug"><b>The agent joined but stayed silent.</b><span>Logging every step showed a model name the voice SDK didn't accept. Since then I add step logs before the first test call.</span></div>
+              <div class="bug"><b>Testing used up the free AI quota.</b><span>I moved live calls to a lighter, faster model and kept the bigger one for the review after the call.</span></div>
+              <div class="bug"><b>Replies were slow.</b><span>I cut the model's thinking time, capped reply length and let it start drafting while the shopper was still talking. Long pauses make people hang up.</span></div>
+              <div class="bug"><b>Calls dropped after the greeting.</b><span>The server ran out of memory (1.7 GB used on a 1 GB plan), so I made the agent run calls in one process.</span></div>
+              <div class="bug"><b>Transcript lines showed up twice.</b><span>Draft and final transcripts were both shown, so I kept only the final ones. A call log with obvious errors makes every number beside it harder to trust.</span></div>
             </div>
-            <div class="pager" style="border:none;padding:0"><button type="button" class="nextidea back" data-to="2">← Previous</button><button type="button" class="nextidea pulse" data-gonext="1">Next room: my 6 months →</button></div>
+          </details>
+        </div>
+        <div>
+          <div class="call" aria-label="Transcript from a real test call">
+            <div class="in">
+              <div class="callhead"><div class="av">A</div><div><b>Asha · SpeedBot</b><small>Real test call · fictional store</small></div></div>
+              <div class="tx">
+                <div class="m bot">Namaste Priya, this is Asha, an AI assistant from Kora Skincare calling about your cash on delivery order. Do you have 30 seconds to talk?</div>
+                <div class="m me">हाँ हाँ, है ना</div>
+                <div class="m bot">Great! You have ordered a Vitamin C serum and an SPF 50 sunscreen, for a total of eleven hundred and forty eight rupees. Should we go ahead and ship this order?</div>
+                <div class="m me">Yeah, yeah, go ahead.</div>
+                <div class="m bot">Your delivery address is 12th Main, Indiranagar, Bengaluru. Is this correct?</div>
+              </div>
+              <div class="checks"><span>AI disclosed ✓</span><span>Order read back ✓</span><span>Hinglish understood ✓</span></div>
+            </div>
           </div>
+          <p class="note">The voice agent is adapted from LiveKit's open source outbound caller example (MIT). The flow, tagging, quality checker and dashboard are mine.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 07 -->
-  <section class="slide" data-id="roadmap" data-name="6 months" aria-label="Six month plan">
-    <div class="inner">
-      <span class="tag">07 · track your order</span>
-      <h2 class="h2">Your AI APM's <em>6 months</em>, live tracking</h2>
-      <div class="track">
-        <div class="wa"><span class="pill">WhatsApp update</span><span id="waText">Your order has been placed.</span></div>
-        <div class="steps steps5">
-          <div class="rail"><i id="rail"></i></div>
-          <button class="st" type="button" data-step="0"><span class="dot">M1</span><b>Packed</b><small>Listen</small></button>
-          <button class="st" type="button" data-step="1"><span class="dot">M2</span><b>Dispatched</b><small>Spec + prototype</small></button>
-          <button class="st" type="button" data-step="2"><span class="dot">M3</span><b>In transit</b><small>Build + test calls</small></button>
-          <button class="st" type="button" data-step="3"><span class="dot">M4</span><b>Delivered</b><small>Launch</small></button>
-          <button class="st" type="button" data-step="4"><span class="dot">M6</span><b>5★ review</b><small>Measure + own</small></button>
-        </div>
-        <div class="detail" id="detail" aria-live="polite"></div>
-        <div class="pager" style="border:none;padding:0"><span id="stageHint">Tap any stage, or</span><button type="button" class="nextidea pulse" id="nextStage">Next stage →</button></div>
+  <!-- IDEAS -->
+  <section class="block" id="ideas">
+    <div class="wrap">
+      <span class="kicker">05 · More ideas</span>
+      <h2 class="h2">Smaller bets I'd also test</h2>
+      <p class="lede">These come from public information and from building SpeedBot, so treat them as hypotheses to check against real call data.</p>
+      <div class="ideas">
+        <article class="card idea">
+          <span class="num">01</span>
+          <h3>Fewer avoidable human transfers</h3>
+          <p class="why">The example in your JD: too many calls going to human agents.</p>
+          <p class="metric"><b>Success metric</b>Avoidable transfers down, confirmations flat or up</p>
+          <details>
+            <summary>Read the mini spec</summary>
+            <dl>
+              <div><dt>Problem</dt><dd>Avoidable transfers cost agent time and slow the COD queue. Some transfers are right, like an upset shopper.</dd></div>
+              <div><dt>Hypothesis</dt><dd>A few causes drive most of them: the bot didn't understand, a question it can't answer, or friction before the shopper asks for a person.</dd></div>
+              <div><dt>Requirements</dt><dd>Tag every transfer with a reason, a weekly top reasons report, answers for the top 3 missing questions, and one reprompt before offering a clear choice.</dd></div>
+              <div><dt>Edge cases</dt><dd>Shopper asks for a person right away (always allow), upset shopper, code mixed Hinglish, noise, wrong person answers.</dd></div>
+              <div><dt>Success metric</dt><dd>Avoidable transfer rate down, with confirmation rate and complaints flat or better.</dd></div>
+            </dl>
+          </details>
+        </article>
+        <article class="card idea">
+          <span class="num">02</span>
+          <h3>A quality checker on every call</h3>
+          <p class="why">QA can only listen to a few calls, so a broken script can run for days.</p>
+          <p class="metric"><b>Success metric</b>Share of calls reviewed, agreement with human QA</p>
+          <details>
+            <summary>Read the mini spec</summary>
+            <dl>
+              <div><dt>Idea</dt><dd>An LLM scores every transcript against a checklist and sends the lowest scoring calls to a review queue.</dd></div>
+              <div><dt>Requirements</dt><dd>A checklist brands can edit, compliance checks, a reason for every flag, and weekly agreement tracking against human QA.</dd></div>
+              <div><dt>Edge cases</dt><dd>Judge disagrees with the bot's outcome, speech to text errors, fair scoring across Hindi and English.</dd></div>
+              <div><dt>Success metric</dt><dd>Share of calls reviewed automatically, agreement with human QA, time to catch a broken script.</dd></div>
+            </dl>
+          </details>
+        </article>
+        <article class="card idea">
+          <span class="num">03</span>
+          <h3>Higher pickup before the call</h3>
+          <p class="why">79% of Indians avoid unknown business calls (Truecaller × Kantar, Jul 2026).</p>
+          <p class="metric"><b>Success metric</b>Connect rate up, opt outs flat</p>
+          <details>
+            <summary>Read the mini spec</summary>
+            <dl>
+              <div><dt>Idea</dt><dd>A WhatsApp heads up before the call, calling at the hour the shopper usually orders, and smarter retry timing.</dd></div>
+              <div><dt>Requirements</dt><dd>A/B test with a holdout, retry rules by time of day, and full respect for TRAI rules and opt outs.</dd></div>
+              <div><dt>Edge cases</dt><dd>Shopper confirms on WhatsApp instead (skip the call), DND numbers, several orders from one shopper.</dd></div>
+              <div><dt>Success metric</dt><dd>Connect rate and confirmations per order up, opt outs flat.</dd></div>
+            </dl>
+          </details>
+        </article>
+      </div>
+      <p class="note" style="margin-top:16px">Want the full market research? <a href="voice">Read my voice AI teardown</a>: competitors, pricing and regulation, with sources.</p>
+    </div>
+  </section>
+
+  <!-- PLAN -->
+  <section class="block" id="plan">
+    <div class="wrap">
+      <span class="kicker">06 · If I join</span>
+      <h2 class="h2">My first 6 months</h2>
+      <div class="plan">
+        <div class="card step"><small>Month 1</small><h3>Listen</h3><p>Hear 100+ real calls across outcomes, sit with CS and prompt engineers, and talk to brands.</p></div>
+        <div class="card step"><small>Month 2</small><h3>Spec and prototype</h3><p>Pick one problem, write the spec with edge cases and a metric, and prototype on real transcripts.</p></div>
+        <div class="card step"><small>Months 3 and 4</small><h3>Build and ship</h3><p>Work with engineering on test calls in Hindi, English and Hinglish, then launch with a holdout.</p></div>
+        <div class="card step"><small>Months 5 and 6</small><h3>Measure and own</h3><p>Run script experiments, own one voice metric, and share what to fix next.</p></div>
       </div>
     </div>
   </section>
 
-  <!-- 08 -->
-  <section class="slide" data-id="checkout" data-name="Checkout" aria-label="Checkout and contact">
-    <div class="inner final">
-      <div style="display:flex;flex-direction:column;gap:20px">
-        <span class="tag">08 · checkout</span>
-        <h2>LET'S<br>BUILD<span>.</span></h2>
-        <p class="lede">20 minutes. I'll call SpeedBot live, walk you through the dashboard, and tell you what I'd fix first in a real voice product.</p>
-        <div class="links">
-          <button class="cta" type="button" id="copyEmail">Copy my email</button>
-          <a class="ghost" href="https://speedbot-jf9t.vercel.app" target="_blank" rel="noopener">Call SpeedBot</a>
-          <a class="ghost" href="voice">Voice teardown</a>
-          <a class="ghost" href="https://www.linkedin.com/in/amrita-kumari-9026712b7/" target="_blank" rel="noopener">LinkedIn</a>
-          <a class="ghost" href="https://product-portfolio-omega-kohl.vercel.app/" target="_blank" rel="noopener">Portfolio</a>
-          <a class="ghost" href="https://github.com/Amrita839" target="_blank" rel="noopener">GitHub</a>
-        </div>
-        <p class="copied" id="copied">sharma.amrita15416736@gmail.com</p>
-        <a class="hint" href="#start">↑ back to the top</a>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:14px">
-        <div class="receipt">
-          <div class="ln"><span>ORDER #AIAPM2027</span><span>✓ PAID</span></div>
-          <div class="ln"><span>JD lines covered</span><span id="rcCart">6 / 6</span></div>
-          <div class="ln"><span>1× live voice agent (SpeedBot)</span><span>incl.</span></div>
-          <div class="ln"><span>Call tagger + quality checker</span><span>incl.</span></div>
-          <div class="ln"><span>Bugs found on test calls</span><span>5 fixed</span></div>
-          <div class="ln"><span>Mini PRDs for voice</span><span>3</span></div>
-          <div class="ln"><span>6 months, full time, in office</span><span>✓</span></div>
-          <div class="ln tot"><span>TOTAL</span><span>1 interview</span></div>
-        </div>
-        <p class="foot">Made by Amrita Kumari for the BiteSpeed AI APM Intern application. Independent work, not affiliated with BiteSpeed. Ideas use public info only; the store and shoppers in SpeedBot are fictional.</p>
+  <!-- EXPERIENCE -->
+  <section class="block alt" id="experience">
+    <div class="wrap">
+      <span class="kicker">07 · About me</span>
+      <h2 class="h2">Where I've worked</h2>
+      <p class="lede">Four startups across gaming, AI SaaS and fintech. Open any role to see the details.</p>
+      <div class="jobs">
+        <article class="job now">
+          <div class="jtop"><h3>Mobile Premier League (MPL) <span class="badge">CURRENT</span></h3><span class="when">Sep 2026 to now</span></div>
+          <p class="jrole">Product Growth Intern · B2C gaming</p>
+          <p class="jsum">I write the specs for an internal creator dashboard and run the growth experiments, which tripled our content views in 2 months.</p>
+          <details>
+            <summary>Read more</summary>
+            <ul>
+              <li>Write PRD style specs, requirements and user flows for an internal dashboard that maps creator views and performance, built by engineering.</li>
+              <li>Ran hypothesis driven experiments (scale what works, cut what doesn't) that tripled content views in 2 months, judged on app visits and conversions.</li>
+              <li>Automated creator hiring and routine communication with bots on SideShift and Discord, so fewer strong creators are missed.</li>
+              <li>Researched US and Brazil users and competitors; the findings shaped which games launched in each market and how they were positioned.</li>
+            </ul>
+          </details>
+        </article>
+        <article class="job">
+          <div class="jtop"><h3>Assessli</h3><span class="when">Jul 2026 to Sep 2026</span></div>
+          <p class="jrole">Founder's Office Intern · Remote</p>
+          <p class="jsum">Worked directly with the founders on 0→1 product and growth, and automated our outreach with n8n.</p>
+          <details>
+            <summary>Read more</summary>
+            <ul>
+              <li>Built an n8n workflow that sent personalised emails to a list of target companies, and worked with the team on a dashboard tracking leads and results.</li>
+              <li>Analysed funnels and onboarded 23 creators within an INR 40K budget.</li>
+            </ul>
+          </details>
+        </article>
+        <article class="job">
+          <div class="jtop"><h3>Hintro AI</h3><span class="when">Jun 2026 to Jul 2026</span></div>
+          <p class="jrole">Growth Intern · AI SaaS · Remote</p>
+          <p class="jsum">Ran 200+ customer discovery calls and demos, and turned what users told me into onboarding fixes.</p>
+          <details>
+            <summary>Read more</summary>
+            <ul>
+              <li>Learned how users worked, where they got stuck and which extra features they wanted; turned findings into onboarding and workflow improvements.</li>
+              <li>Built a structured B2B prospecting and lead scoring system to prioritise which accounts to target.</li>
+            </ul>
+          </details>
+        </article>
+        <article class="job">
+          <div class="jtop"><h3>Moon Finance</h3><span class="when">Aug 2024 to Oct 2024</span></div>
+          <p class="jrole">Design &amp; Product Intern · Fintech</p>
+          <p class="jsum">Redesigned the app's UI and complete user flow in Figma, based on research into competitor apps.</p>
+        </article>
       </div>
     </div>
   </section>
 
+  <!-- CONTACT -->
+  <section class="block" id="contact" style="border-top:none">
+    <div class="wrap">
+      <div class="contact">
+        <div>
+          <h2>Let's talk.</h2>
+          <p>In 20 minutes I can call SpeedBot live with you and walk through the dashboard and call reviews.</p>
+        </div>
+        <div>
+          <div class="links">
+            <button class="primary" type="button" id="copyEmail">Copy my email</button>
+            <a href="https://www.linkedin.com/in/amrita-kumari-9026712b7/" target="_blank" rel="noopener">LinkedIn</a>
+            <a href="https://github.com/Amrita839" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://product-portfolio-omega-kohl.vercel.app/" target="_blank" rel="noopener">Portfolio</a>
+            <a href="voice">Voice AI teardown</a>
+          </div>
+          <p class="copied" id="copied">sharma.amrita15416736@gmail.com</p>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
-<nav class="bottombar" aria-label="Rooms">
-  <button class="arrow" id="prev" type="button" aria-label="Previous room">←</button>
-  <div class="dots" id="dots"></div>
-  <button class="arrow" id="next" type="button" aria-label="Next room">→</button>
-</nav>
+<footer>
+  <div class="wrap">Made by Amrita Kumari for the BiteSpeed AI APM Intern application. Independent work, not affiliated with BiteSpeed. The store and shoppers in SpeedBot are fictional.</div>
+</footer>
 
 <script>
-(function(){
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const slides = [...document.querySelectorAll(".slide")];
-  const dots = document.getElementById("dots");
-    let cur = 0;
-  const entered = new Set();
-
-  // ---------- navigation (simple scrolling page) ----------
-  const nav = document.getElementById("topnav");
-  slides.forEach((sl,i)=>{
-    const a = document.createElement("a"); a.href = "#"+sl.dataset.id; a.textContent = sl.dataset.name; nav.appendChild(a);
-    sl.id = sl.dataset.id;
-  });
-  function go(i){ if(i>=0 && i<slides.length) slides[i].scrollIntoView({behavior: reduce?"auto":"smooth"}); }
-  document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(+b.dataset.go)));
-  const io = new IntersectionObserver(es=>{
-    es.forEach(e=>{
-      if(!e.isIntersecting) return;
-      const i = slides.indexOf(e.target); cur = i;
-      [...nav.children].forEach((a,k)=>a.classList.toggle("on", k===i));
-      onEnter(e.target.dataset.id);
-    });
-  },{rootMargin:"-40% 0px -50% 0px"});
-  slides.forEach(sl=>io.observe(sl));
-
-  function onEnter(id){
-    if(id==="hi"){ countUp(); if(!entered.has("hi")) playHi(); }
-    if(id==="speedbot" && !entered.has("speedbot")) playCall();
-    if(id==="roadmap" && !entered.has("roadmap")) playTrack();
-    entered.add(id);
-  }
-
-  // ---------- 02: chat + counters ----------
-  const hiLines = [
-    "hey BiteSpeed team",
-    "final year CSE @ VIT Vellore, free for a full time 6 months",
-    "rn: Product Growth Intern @ MPL. I write the specs for an internal creator dashboard and run the experiments that tripled our content views",
-    "before: Founder's Office @ Assessli, Growth @ Hintro AI (200+ customer calls), Design & Product @ Moon Finance",
-    "and this week I shipped SpeedBot: a Hindi + English voice agent that confirms COD orders, then tags and scores every call",
-    "I like messy problems, clear specs, and testing ideas with something that actually works"
-  ];
-  function playHi(){
-    const box = document.getElementById("hiMsgs"); box.innerHTML = "";
-    if(reduce){ hiLines.forEach(t=>{const m=document.createElement("div");m.className="msg";m.textContent=t;box.appendChild(m)}); return; }
-    let k=0;
-    (function nextLine(){
-      if(k>=hiLines.length) return;
-      const t = document.createElement("div"); t.className="typing"; t.innerHTML="<i></i><i></i><i></i>"; box.appendChild(t);
-      setTimeout(()=>{ t.remove(); const m=document.createElement("div"); m.className="msg"; m.textContent=hiLines[k++]; box.appendChild(m); nextLine(); }, 550);
-    })();
-  }
-  function countUp(){
-    document.querySelectorAll("[data-count]").forEach(el=>{
-      const end = +el.dataset.count, suf = el.dataset.suffix || "";
-      if(reduce){ el.textContent = end + suf; return; }
-      const t0 = performance.now(), dur = 900;
-      (function tick(t){
-        const p = Math.min(1,(t-t0)/dur), v = Math.round(end*(1-Math.pow(1-p,3)));
-        el.textContent = v + suf; if(p<1) requestAnimationFrame(tick);
-      })(t0);
-    });
-  }
-
-  // ---------- 03: SpeedBot call replay ----------
-  const callLines = [
-    ["bot","Namaste Priya, this is Asha, an AI assistant from Kora Skincare calling about your cash on delivery order. Do you have 30 seconds to talk?"],
-    ["me","हाँ हाँ, है ना"],
-    ["bot","Great! You have ordered a Vitamin C serum and an SPF 50 sunscreen, for a total of eleven hundred and forty eight rupees. Should we go ahead and ship this order?"],
-    ["me","Yeah, yeah, go ahead."],
-    ["bot","Your delivery address is 12th Main, Indiranagar, Bengaluru. Is this correct?"]
-  ];
-  const verdict = ['<span class="ok">AI disclosed ✓</span>','<span class="ok">Order read back ✓</span>','<span class="ok">Hinglish understood ✓</span>','<span>logged to dashboard</span>'];
-  let callT = null;
-  function playCall(){
-    const box = document.getElementById("sbTx"), v = document.getElementById("sbVerdict"), timer = document.getElementById("callTimer");
-    box.innerHTML = ""; v.innerHTML = "";
-    const add = (who,text)=>{ const m=document.createElement("div"); m.className="bm "+who; m.textContent=text;
-      const s=document.createElement("span"); s.className="who"; s.textContent = who==="bot" ? "Asha (AI)" : "shopper"; m.appendChild(s);
-      box.appendChild(m); box.scrollTop = box.scrollHeight; };
-    if(reduce){ callLines.forEach(l=>add(l[0],l[1])); v.innerHTML = verdict.join(""); timer.textContent="00:34"; return; }
-    const t0 = Date.now(); clearInterval(callT);
-    callT = setInterval(()=>{ const s=Math.floor((Date.now()-t0)/1000); timer.textContent="00:"+String(Math.min(s,59)).padStart(2,"0"); }, 500);
-    let k=0;
-    (function next(){
-      if(k>=callLines.length){ clearInterval(callT); timer.textContent="00:34"; v.innerHTML = verdict.join(""); return; }
-      const t=document.createElement("div"); t.className="typing"; t.innerHTML="<i></i><i></i><i></i>";
-      if(callLines[k][0]==="me") t.style.alignSelf="flex-end";
-      box.appendChild(t);
-      setTimeout(()=>{ t.remove(); add(callLines[k][0], callLines[k][1]); k++; next(); }, callLines[k][0]==="bot" ? 900 : 600);
-    })();
-  }
-
-  // ---------- 04: cart ----------
-  const items = [
-    {e:"🎧",c:"var(--blue-soft)",t:"Understand customers",w:"Talk to brands, listen to real calls, find where the bot, setup or reporting falls short.",
-     h:"Listen to 20+ calls a week across connected, transferred and dropped calls, and tag why each went that way. Ask brands what they do with call reports, and what they wish the reports showed.",
-     r:"200+ discovery calls and demos at Hintro AI, turned into onboarding fixes. On SpeedBot, I listened to my own test calls to find where it broke (see the ship log)."},
-    {e:"🔎",c:"var(--sun)",t:"Spot opportunities",w:"Competing voice AI, new speech and LLM models, how shoppers respond.",
-     h:"A monthly voice AI teardown: competitor launches and pricing, plus which new speech and LLM models cut latency or cost on Hindi calls.",
-     r:"My voice teardown of BiteSpeed's market (competitors, pricing, regulation). For SpeedBot I picked the models myself, trading speed, Hindi quality and free tier limits."},
-    {e:"🤖",c:"var(--mint)",t:"Prototype with AI",w:"New conversation flows, an automated call tagger, a bot quality checker.",
-     h:"Test ideas as working prototypes on real call transcripts before engineering commits a sprint.",
-     r:"SpeedBot has all three examples from your JD: a COD conversation flow, an automated call tagger and an LLM bot quality checker. Before that: an LLM NL to SQL app that fixes its own failed queries."},
-    {e:"📝",c:"var(--pink)",t:"Write clear requirements",w:"Open ended problem in. Defined problem, edge cases and a success metric out.",
-     h:"One page specs: problem, users, requirements, edge cases, success metric, open questions. Short enough that people read them.",
-     r:"PRD style specs and user flows for MPL's internal creator dashboard, built by engineering. Worked example in the AI bets room: \"too many calls are going to human agents\"."},
-    {e:"🚀",c:"var(--blue-soft)",t:"Ship features",w:"Concept to launch with engineering, design and prompt engineers, including test calls.",
-     h:"Own the test call checklist before go live: languages, accents, silence, interruptions, wrong person, upset shopper.",
-     r:"I shipped SpeedBot end to end: site on Vercel, agent on Railway, call log on Supabase. I kept making test calls and fixing what broke until it held a full conversation."},
-    {e:"📈",c:"var(--sun)",t:"Measure and improve",w:"Connect, conversion, resolution and transfer rates. Script and flow experiments.",
-     h:"A weekly metrics review: what moved, why, and the one script or flow change to test next, with a holdout.",
-     r:"SpeedBot's dashboard tracks these metrics plus a 'what to fix next' list. At MPL, hypothesis driven experiments tripled content views in 2 months."}
-  ];
-  const grid = document.getElementById("products");
-  items.forEach(it=>{
-    const d = document.createElement("div"); d.className = "jd";
-    d.innerHTML = `<div class="pic" style="background:${it.c}" aria-hidden="true">${it.e}</div>
-      <h3>${it.t}</h3><p class="what">${it.w}</p>
-      <span class="lbl">How I'd do it at BiteSpeed</span><p>${it.h}</p>
-      <span class="lbl">Proof</span><p class="rc">${it.r}</p>`;
-    grid.appendChild(d);
-  });
-
-  // ---------- 05: ship log ----------
-  const bugs = [
-    {k:"Silent agent",bg:"var(--blue-soft)",big:"The agent joined the call, then said nothing.",
-     did:"Logs showed nothing useful, so I added a log line for every step of the call. That exposed a 404: the model name worked on the website but not in the voice SDK.",
-     lesson:"Observability comes before launch. If you can't see which step failed, you can't fix it, or explain it to a brand.",
-     m:"% of calls where the bot speaks within 3 seconds"},
-    {k:"Out of quota",bg:"var(--sun)",big:"Testing used up the free AI limit for the day.",
-     did:"Switched the live call to a lighter, faster model and kept test calls short.",
-     lesson:"Model cost and rate limits are product constraints. A voice turn needs a fast, cheap model; the bigger model can do the after call review.",
-     m:"AI cost per connected call"},
-    {k:"Slow replies",bg:"var(--mint)",big:"Every reply took several seconds.",
-     did:"The model was \"thinking\" before each answer, and the server sat far from the speech service. I turned thinking down, capped reply length, and had the agent start drafting while the shopper was still talking.",
-     lesson:"Latency is the user experience of voice. Every turn needs a time budget, and pauses make shoppers hang up.",
-     m:"Median and p90 response time per turn"},
-    {k:"Dropped calls",bg:"var(--pink)",big:"Calls died right after the greeting.",
-     did:"Memory spiked to 1.7 GB on a 1 GB server, so each call got killed. I changed the agent to run calls inside one process instead of keeping three copies warm.",
-     lesson:"Make test calls on the real setup before go live. It worked on paper and failed under real conditions.",
-     m:"Calls that end without a recorded outcome"},
-    {k:"Double lines",bg:"var(--card)",big:"Every shopper line showed up twice in the transcript.",
-     did:"Draft and final transcripts were both being shown. I kept only the final version and dropped repeats.",
-     lesson:"Reporting is part of the product. If the call log looks wrong, brands stop trusting every number next to it.",
-     m:"QA time per reviewed call"}
-  ];
-  const loopBtns = document.getElementById("loopBtns");
-  let li = 0;
-  bugs.forEach((s,i)=>{
-    const b=document.createElement("button"); b.type="button"; b.textContent=(i+1)+" · "+s.k;
-    b.addEventListener("click",()=>setLoop(i)); loopBtns.appendChild(b);
-  });
-  function setLoop(i){
-    li=i; const s=bugs[i], c=document.getElementById("loopCard");
-    c.style.background=s.bg;
-    c.innerHTML=`<span class="bugno">bug ${i+1} of 5 · fixed</span><span class="big">${s.big}</span>
-      <div class="row2"><div class="ex"><small>What I did</small>${s.did}</div><div class="ex"><small>PM lesson</small>${s.lesson}</div></div>
-      <div class="metric"><small class="mono">METRIC I'D WATCH</small><br>${s.m}</div>`;
-    [...loopBtns.children].forEach((b,k)=>b.setAttribute("aria-pressed",k===i));
-    document.getElementById("loopHint").textContent = "Bug "+(i+1)+" of 5";
-    document.getElementById("loopNext").textContent = i<4 ? "Next bug →" : "Next room: what I'd build →";
-  }
-  document.getElementById("loopNext").addEventListener("click",()=>{ if(li<4) setLoop(li+1); else go(cur+1); });
-  setLoop(0);
-
-  // ---------- 06: bets tabs ----------
-  const tabs = [...document.querySelectorAll('[role="tab"]')], panels = [...document.querySelectorAll(".idea")];
-  function showIdea(i){
-    tabs.forEach((x,k)=>x.setAttribute("aria-selected", k===i));
-    panels.forEach((p,k)=>p.classList.toggle("show", k===i));
-  }
-  tabs.forEach((t,i)=>t.addEventListener("click",()=>showIdea(i)));
-  document.querySelectorAll(".nextidea[data-to], .nextidea[data-gonext]").forEach(b=>b.addEventListener("click",()=>{
-    if(b.dataset.gonext) go(cur+1); else showIdea(+b.dataset.to);
-  }));
-
-  const bets = [
-    {n:"Fewer human transfers", r:8, i:3, c:70, e:3},
-    {n:"Quality checker at scale", r:9, i:2, c:60, e:4},
-    {n:"Pickup booster", r:10, i:2, c:50, e:2}
-  ];
-  const dims = [["r","Reach",1,10,1,""],["i","Impact",1,3,1,""],["c","Confidence",10,100,10,"%"],["e","Effort",1,10,1," wks"]];
-  const rows = document.getElementById("riceRows");
-  bets.forEach((b,bi)=>{
-    const d=document.createElement("div"); d.className="rice-row";
-    d.innerHTML=`<h4>${b.n}</h4><div class="sl">${dims.map(([k,l,mn,mx,st,u])=>`<label for="s${bi}${k}">${l} <b id="v${bi}${k}">${b[k]}${u}</b><input type="range" id="s${bi}${k}" min="${mn}" max="${mx}" step="${st}" value="${b[k]}"></label>`).join("")}</div>`;
-    rows.appendChild(d);
-    dims.forEach(([k,,,,,u])=>{
-      d.querySelector("#s"+bi+k).addEventListener("input",ev=>{ b[k]=+ev.target.value; document.getElementById("v"+bi+k).textContent=b[k]+u; rank(); });
-    });
-  });
-  function rank(){
-    const sc = bets.map(b=>({n:b.n, s:b.r*b.i*(b.c/100)/b.e})).sort((a,b)=>b.s-a.s);
-    const max = Math.max(...sc.map(x=>x.s), 0.01);
-    document.getElementById("riceRank").innerHTML = sc.map((x,k)=>`<div class="bar"><span><b>${k+1}. ${x.n}</b><span>${x.s.toFixed(1)}</span></span><i style="width:${Math.max(4,x.s/max*100)}%"></i></div>`).join("");
-  }
-  rank();
-
-  // ---------- 07: tracking ----------
-  const stages = [
-    {b:"Month 1",t:"Packed: listen to real calls and real brands",wa:"Your intern is being packed with context.",l:["Listen to 100+ calls across outcomes: confirmed, cancelled, transferred, dropped","Shadow CS and prompt engineers; talk to 15+ brands, including unhappy ones","Learn exactly how connect, conversion, resolution and transfer rates are defined; list the top 5 problems"]},
-    {b:"Month 2",t:"Dispatched: one problem, one spec, one prototype",wa:"Dispatched. First spec incoming.",l:["Pick one problem with the team, e.g. avoidable transfers","Write the spec: requirements, edge cases, success metric and guardrails","Prototype on real transcripts (a tagger, a flow change, a judge prompt) before engineering starts"]},
-    {b:"Month 3",t:"In transit: build it and test it on calls",wa:"In transit. Test calls scheduled.",l:["Work with engineering, design and prompt engineers on scope and failure modes","Write the test call script set: Hindi, English, Hinglish, silence, interruptions, upset shoppers","Set up tracking before launch, not after"]},
-    {b:"Month 4",t:"Delivered: launch with a holdout",wa:"Delivered. Feature is live.",l:["Ship to a first group of brands with a holdout, so the impact is measurable","Check the metrics daily and listen to the calls that failed"]},
-    {b:"Months 5 and 6",t:"5★ review: experiment, own an area, report back",wa:"Delivered. Please rate your intern 5★ (and talk PPO).",l:["Run script and flow experiments; recommend what to fix next","Own one voice metric end to end and document decisions and learnings","Present what worked, what didn't and what's next to the founders"]}
-  ];
-  const stEls = [...document.querySelectorAll(".st")];
-  let stage=0, autoT=null;
-  function setStage(k){
-    stage=k;
-    stEls.forEach((s,i)=>{ s.classList.toggle("done", i<=k); s.classList.toggle("cur", i===k); s.classList.toggle("nextup", i===k+1); });
-    document.getElementById("rail").style.width = (k/(stages.length-1)*100) + "%";
-    const s = stages[k];
-    document.getElementById("waText").textContent = s.wa;
-    document.getElementById("detail").innerHTML = `<span class="badge">${s.b}</span><div><h3>${s.t}</h3><ul>${s.l.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;
-    const last = k===stages.length-1;
-    document.getElementById("nextStage").textContent = last ? "Next room: checkout →" : "Next stage →";
-    document.getElementById("stageHint").textContent = last ? "Delivered. Next:" : "Tap any stage, or";
-  }
-  function stopAuto(){ if(autoT){ clearInterval(autoT); autoT=null; } }
-  stEls.forEach((s,i)=>s.addEventListener("click",()=>{ stopAuto(); setStage(i); }));
-  document.getElementById("nextStage").addEventListener("click",()=>{ stopAuto(); if(stage<stages.length-1) setStage(stage+1); else go(cur+1); });
-  function playTrack(){
-    stopAuto(); setStage(0); if(reduce) return;
-    autoT = setInterval(()=>{ if(stage>=stages.length-1){ stopAuto(); return; } setStage(stage+1); }, 1800);
-  }
-  setStage(0);
-
-  // ---------- 08: copy email ----------
-  document.getElementById("copyEmail").addEventListener("click", async ()=>{
-    const out = document.getElementById("copied");
-    try{ await navigator.clipboard.writeText("sharma.amrita15416736@gmail.com"); out.textContent = "Copied: sharma.amrita15416736@gmail.com"; }
-    catch(e){ out.textContent = "Copy didn't work here. Email: sharma.amrita15416736@gmail.com"; }
-  });
-
-})();
+document.getElementById("copyEmail").addEventListener("click", async ()=>{
+  const out = document.getElementById("copied"), email = "sharma.amrita15416736@gmail.com";
+  try{ await navigator.clipboard.writeText(email); out.textContent = "Copied: " + email; }
+  catch(e){ out.textContent = "Email: " + email; }
+});
 </script>
 </body>
 </html>
