@@ -63,6 +63,18 @@ nav a:hover{color:var(--ink);background:var(--card)}
 .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
 .btn.primary:hover{background:var(--blue-deep);border-color:var(--blue-deep)}
 
+/* research highlight (different colour so it stands out) */
+.btn.research{position:relative;background:linear-gradient(135deg,#FFD84D,#FF8A3D);border-color:transparent;color:var(--ink);box-shadow:0 6px 0 #C9621F;transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s;animation:nudge 2.6s ease-in-out infinite}
+.btn.research:hover,.btn.research:focus-visible{transform:translateY(-4px) scale(1.06);box-shadow:0 12px 0 #C9621F,0 18px 30px rgba(255,138,61,.35);animation:none}
+.btn.research:active{transform:translateY(2px) scale(.98);box-shadow:0 3px 0 #C9621F}
+.btn.research .new{font-family:var(--mono);font-size:.64rem;font-weight:600;background:var(--ink);color:#FFD84D;border-radius:99px;padding:2px 7px;letter-spacing:.04em}
+@keyframes nudge{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.03)}}
+nav a.research{background:linear-gradient(135deg,#FFD84D,#FF8A3D);color:var(--ink);font-weight:700;transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
+nav a.research:hover{transform:scale(1.08);background:linear-gradient(135deg,#FFD84D,#FF8A3D)}
+.researchnote{margin-top:12px;font-size:.88rem;color:var(--muted)}
+.researchnote b{color:#C9621F}
+@media (prefers-reduced-motion:reduce){.btn.research{animation:none}}
+
 /* sections */
 section.block{padding:72px 0;border-top:1px solid var(--line)}
 section.block.alt{background:#FFFFFF}
@@ -181,7 +193,8 @@ footer{color:var(--muted);font-size:.8rem;padding:24px 0 40px}
   .ideas,.plan{grid-template-columns:1fr 1fr}
   header .wrap{flex-wrap:wrap;height:auto;padding-top:10px;padding-bottom:8px;row-gap:6px}
   nav{order:3;width:100%;margin-left:0;overflow-x:auto;scrollbar-width:none}
-  nav a{padding:5px 10px 5px 0}
+  nav a{padding:5px 10px 5px 0;white-space:nowrap;flex-shrink:0}
+  nav a.research{padding:5px 10px;margin-left:2px}
   header .hcta{margin-left:auto}
   .jobs{padding-left:22px}.job::before{left:-22px}
 }
@@ -203,6 +216,7 @@ footer{color:var(--muted);font-size:.8rem;padding:24px 0 40px}
       <a href="#speedbot">SpeedBot</a>
       <a href="#experience">Experience</a>
       <a href="#contact">Contact</a>
+      <a class="research" href="voice">Research ↗</a>
     </nav>
     <a class="hcta" href="https://speedbot-jf9t.vercel.app" target="_blank" rel="noopener">Try SpeedBot ↗</a>
   </div>
@@ -225,7 +239,9 @@ footer{color:var(--muted);font-size:.8rem;padding:24px 0 40px}
       <div class="btns">
         <a class="btn primary" href="https://speedbot-jf9t.vercel.app" target="_blank" rel="noopener">Try SpeedBot ↗</a>
         <a class="btn" href="#problem">See my plan for BiteSpeed</a>
+        <a class="btn research" href="voice">Voice AI research <span class="new">12 SLIDES</span> →</a>
       </div>
+      <p class="researchnote"><b>New:</b> my teardown of BiteSpeed's voice AI market, competitors and pricing, with sources.</p>
       <p class="note">Available for 6 months, full time, in office.</p>
     </div>
   </section>
